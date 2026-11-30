@@ -64,5 +64,5 @@ window.CONFIG = {
 
   // Mensaje que envía el panel por WhatsApp. {nombre} y {enlace} se reemplazan solos.
   MENSAJE_WHATSAPP:
-    "Hola {nombre} 💌\n\nTenemos algo muy especial que contarte. Te llegó una carta de amor de nuestra parte:\n\n{enlace}\n\nCon cariño,\nYeison & Natalia ❤️"
+    "Hola {nombre} 💌\n\nTenemos algo muy especial que contarte. Te llegó una invitación hecha con todo nuestro amor:\n\n{enlace}\n\nCon cariño,\nYeison & Natalia ❤️"
 };

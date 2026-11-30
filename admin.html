@@ -9,6 +9,7 @@
 <script src="config.js"></script>
 <style>
 @font-face{font-family:"Great Vibes";src:url(assets/fonts/great-vibes-latin-400-normal.woff2) format("woff2")}
+@font-face{font-family:Cinzel;src:url(assets/fonts/cinzel-latin-700-normal.woff2) format("woff2");font-weight:700}
 @font-face{font-family:Lora;src:url(assets/fonts/lora-latin-400-normal.woff2) format("woff2");font-weight:400}
 @font-face{font-family:Lora;src:url(assets/fonts/lora-latin-600-normal.woff2) format("woff2");font-weight:600}
 :root{--vino:#5A0F1B;--rojo:#A3162A;--oro:#D4AF6A;--oro-o:#9C7A3C;--perg:#F4E6C8;--crema:#FFFBF2;--cafe:#3B1F14;--gris:#6B5A50;--verde:#2E7D4F}
@@ -16,7 +17,7 @@
 [hidden]{display:none!important}
 body{margin:0;font-family:Lora,Georgia,serif;background:#F7F0E4;color:var(--cafe)}
 header{background:var(--vino);color:#F0D9A6;padding:18px 20px;display:flex;align-items:center;gap:14px;flex-wrap:wrap}
-header .mono{font-family:"Great Vibes",cursive;font-size:44px;line-height:1}
+header .mono{font-family:Cinzel,Georgia,serif;font-weight:700;font-size:30px;line-height:1;letter-spacing:.06em}header .mono .amp{font-family:"Great Vibes",cursive;font-weight:400;font-size:1.3em}
 header h1{margin:0;font-size:18px;font-weight:600}
 header p{margin:2px 0 0;font-size:13px;opacity:.85}
 main{max-width:980px;margin:0 auto;padding:18px 16px 60px;display:flex;flex-direction:column;gap:18px}
@@ -60,7 +61,7 @@ details summary{cursor:pointer;font-weight:600;color:var(--rojo)}
 </head>
 <body>
 <header>
-  <span class="mono">Y &amp; N</span>
+  <span class="mono">Y <span class="amp">&amp;</span> N</span>
   <div><h1>Panel de invitados</h1><p>Crea enlaces personalizados, envíalos por WhatsApp y revisa quién confirmó.</p></div>
 </header>
 <main>
