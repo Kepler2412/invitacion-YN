@@ -16,27 +16,42 @@
   var enlacePersonal = !!invitado;
   var claveLocal = "rsvp-yn-" + (idInvitado || invitado || "general");
 
-  /* ---------- idioma (el enlace trae &lang=en para invitados en inglés) ---------- */
+  /* ---------- idioma ----------
+     El enlace trae &lang=en para invitados en inglés (lo elige el panel),
+     y el invitado puede cambiarlo cuando quiera con el botón ES | EN. */
   var EN = (q.get("lang") || "").toLowerCase() === "en";
   var t = function (es, en) { return EN ? en : es; };
-  if (EN) {
-    document.documentElement.lang = "en";
-    (window.TEXTOS_EN || []).forEach(function (fila) {
-      var el = fila[0] === "title" ? document.querySelector("title") : $(fila[0]);
-      if (!el) return;
-      var modo = fila[1], v = fila[2];
-      if (modo.charAt(0) === "@") el.setAttribute(modo.slice(1), v);
-      else if (modo === "html") el.innerHTML = v;
-      else if (modo === "t0") {
-        var nodo = Array.prototype.filter.call(el.childNodes, function (x) { return x.nodeType === 3 && x.nodeValue.trim(); })[0];
-        if (nodo) nodo.nodeValue = v; else el.insertBefore(document.createTextNode(v), el.firstChild);
-      } else el.textContent = v;
+  var filasEN = window.TEXTOS_EN || [], originales = null;
+  function elDe(fila) { return fila[0] === "title" ? document.querySelector("title") : $(fila[0]); }
+  function nodoTexto(el) { return Array.prototype.filter.call(el.childNodes, function (x) { return x.nodeType === 3 && x.nodeValue.trim(); })[0]; }
+  function leer(el, modo) {
+    if (modo.charAt(0) === "@") return el.getAttribute(modo.slice(1));
+    if (modo === "html") return el.innerHTML;
+    if (modo === "t0") { var n = nodoTexto(el); return n ? n.nodeValue : ""; }
+    return el.textContent;
+  }
+  function escribir(el, modo, v) {
+    if (modo.charAt(0) === "@") el.setAttribute(modo.slice(1), v);
+    else if (modo === "html") el.innerHTML = v;
+    else if (modo === "t0") { var n = nodoTexto(el); if (n) n.nodeValue = v; else el.insertBefore(document.createTextNode(v), el.firstChild); }
+    else el.textContent = v;
+  }
+  function aplicarTextos() {
+    if (!originales) originales = filasEN.map(function (f) { var el = elDe(f); return el ? leer(el, f[1]) : null; });   // el español original
+    filasEN.forEach(function (f, k) {
+      var el = elDe(f);
+      if (el && originales[k] != null) escribir(el, f[1], EN ? f[2] : originales[k]);
+    });
+    document.documentElement.lang = EN ? "en" : "es";
+    $$(".idioma button").forEach(function (b) {
+      var on = (b.getAttribute("data-lang") === "en") === EN;
+      b.classList.toggle("on", on); b.setAttribute("aria-pressed", on ? "true" : "false");
     });
   }
   var txtPuestos = function (n) { return n === 1 ? t("1 puesto", "1 seat") : n + t(" puestos", " seats"); };
   var txtPersonas = function (n) { return n === 1 ? t("1 persona", "1 person") : n + t(" personas", " people"); };
 
-  /* ---------- textos desde config.js ---------- */
+  /* ---------- textos desde config.js y datos del invitado ---------- */
   function cfg(clave) {
     var v = C[clave];
     if (!EN) return v;
@@ -45,18 +60,22 @@
     if (typeof v === "string" && /^\s*\[.*\]\s*$/.test(v)) return "[to be confirmed]";
     return v;
   }
-  $$("[data-cfg]").forEach(function (el) {
-    var v = cfg(el.getAttribute("data-cfg"));
-    if (v != null && v !== "") el.textContent = v;
-  });
-  $$(".polaroid").forEach(function (b) { b.setAttribute("aria-label", t("Ver foto: ", "See photo: ") + b.getAttribute("data-lugar")); });
-  $("#destinatario").textContent = invitado || t("Para ti", "For you");
-  $("#saludo").textContent = invitado ? t("Hola, ", "Hi, ") + invitado : t("Hola", "Hi");
-  $("#ti-nombre").textContent = invitado || t("Invitado especial", "Special guest");
-  $("#ti-cupos").textContent = txtPuestos(cupos);
-  $("#rsvp-resumen").textContent = enlacePersonal
-    ? t("Confirmación para ", "RSVP for ") + invitado + " · " + txtPuestos(cupos) + "."
-    : "";
+  function rellenar() {
+    $$("[data-cfg]").forEach(function (el) {
+      var v = cfg(el.getAttribute("data-cfg"));
+      if (v != null && v !== "") el.textContent = v;
+    });
+    $$(".polaroid").forEach(function (b) { b.setAttribute("aria-label", t("Ver foto: ", "See photo: ") + b.getAttribute("data-lugar")); });
+    $("#destinatario").textContent = invitado || t("Para ti", "For you");
+    $("#saludo").textContent = invitado ? t("Hola, ", "Hi, ") + invitado : t("Hola", "Hi");
+    $("#ti-nombre").textContent = invitado || t("Invitado especial", "Special guest");
+    $("#ti-cupos").textContent = txtPuestos(cupos);
+    $("#rsvp-resumen").textContent = enlacePersonal
+      ? t("Confirmación para ", "RSVP for ") + invitado + " · " + txtPuestos(cupos) + "."
+      : "";
+  }
+  aplicarTextos();
+  rellenar();
   if (!enlacePersonal) { $("#rsvp-campos").hidden = true; $("#rsvp-sin-enlace").hidden = false; }
 
   /* ---------- sello de cera (borde irregular) ---------- */
@@ -91,6 +110,7 @@
 
   /* ---------- música de fondo opcional ---------- */
   var musica = $("#musica"), btnMusica = $("#btn-musica");
+  function etiquetaMusica() { btnMusica.setAttribute("aria-label", musica.paused ? t("Reproducir la música", "Play the music") : t("Pausar la música", "Pause the music")); }
   if (C.MUSICA) {
     musica.src = C.MUSICA;
     musica.volume = C.NARRACION ? 0.35 : 1;
@@ -327,7 +347,12 @@
         actual = -1; mostrar(0); buscar(0); ponerAuto(true); reproducir(true);
         ultimoT = performance.now(); requestAnimationFrame(tic);
       },
-      detener: function () { activo = false; reproducir(false); }
+      detener: function () { activo = false; reproducir(false); },
+      refrescar: function () {                 // tras cambiar de idioma
+        if (actual >= 0) $("#visor-titulo").textContent = diapos[actual].getAttribute("data-titulo") || "";
+        btnPlay.setAttribute("aria-label", reproduciendo ? t("Pausar", "Pause") : t("Reproducir", "Play"));
+        pintarTiempo();
+      }
     };
   })();
 
@@ -341,7 +366,7 @@
 
   /* ---------- mapa y calendario ---------- */
   $("#btn-mapa").href = C.SALON_MAPA || "#";
-  (function () {
+  function agenda() {
     var d = new Date(C.FECHA_ISO), sig = new Date(d.getTime() + 86400000);
     function f(x) { return x.getFullYear() + String(x.getMonth() + 1).padStart(2, "0") + String(x.getDate()).padStart(2, "0"); }
     var p = new URLSearchParams({
@@ -352,7 +377,8 @@
       location: (C.SALON_NOMBRE || "") + ", " + (cfg("SALON_DIRECCION") || "")
     });
     $("#btn-agenda").href = "https://calendar.google.com/calendar/render?" + p.toString();
-  })();
+  }
+  agenda();
 
   /* ---------- confirmación (nombre y puestos fijos desde el enlace) ---------- */
   var form = $("#rsvp"), campos = $("#rsvp-campos"), hecho = $("#rsvp-hecho"), error = $("#rsvp-error");
@@ -366,7 +392,9 @@
     if (r.mensaje) txt += t("\n\nMensaje: ", "\n\nMessage: ") + r.mensaje;
     return "https://wa.me/" + String(C.WHATSAPP_NOVIOS).replace(/\D/g, "") + "?text=" + encodeURIComponent(txt);
   }
+  var ultimaRespuesta = null;
   function mostrarHecho(r) {
+    ultimaRespuesta = r;
     campos.hidden = true; hecho.hidden = false;
     $("#rsvp-gracias").textContent = r.respuesta === "si" ? t("¡Gracias, ", "Thank you, ") + r.nombre + "!" : t("Te vamos a extrañar", "We'll miss you");
     $("#rsvp-detalle").textContent = r.respuesta === "si"
@@ -413,6 +441,25 @@
       listo();
     }
   });
+  /* ---------- cambiar de idioma (botón ES | EN) ---------- */
+  function cambiarIdioma(lang) {
+    var nuevo = lang === "en";
+    if (nuevo === EN) return;
+    EN = nuevo;
+    aplicarTextos(); rellenar(); cuenta(); agenda();
+    if (C.MUSICA) etiquetaMusica();
+    if (Visor.refrescar) Visor.refrescar();
+    if (!hecho.hidden && ultimaRespuesta) mostrarHecho(ultimaRespuesta);
+    try {                                      // que al recargar siga en el idioma elegido
+      var u = new URL(location.href);
+      if (EN) u.searchParams.set("lang", "en"); else u.searchParams.delete("lang");
+      history.replaceState(null, "", u.toString());
+    } catch (e) {}
+  }
+  $$(".idioma button").forEach(function (b) {
+    b.addEventListener("click", function () { cambiarIdioma(b.getAttribute("data-lang")); });
+  });
+
   $("#rsvp-cambiar").addEventListener("click", function () {
     try { localStorage.removeItem(claveLocal); } catch (e) {}
     hecho.hidden = true; campos.hidden = false;

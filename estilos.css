@@ -282,6 +282,14 @@ button:disabled{opacity:.6;cursor:wait}
 .progreso .seg i{display:block;height:100%;width:0;background:var(--oro-c)}
 .visor-controles{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:6px}
 .visor-titulo{font-family:var(--kau);font-size:15px;color:var(--oro-c)}
+/* selector de idioma ES | EN */
+.idioma{display:inline-flex;padding:2px;border:1px solid var(--oro);border-radius:999px;background:rgba(54,8,16,.75);box-shadow:0 3px 10px rgba(0,0,0,.3)}
+.idioma button{min-width:36px;height:28px;padding:0 9px;border:0;border-radius:999px;background:transparent;color:var(--oro-c);font-family:var(--cinzel);font-weight:700;font-size:12px;letter-spacing:.08em;cursor:pointer;transition:background .2s,color .2s}
+.idioma button.on{background:linear-gradient(180deg,#F0D9A6,#D4AF6A);color:var(--vino)}
+.idioma button:focus-visible{outline:2px solid var(--oro-c);outline-offset:2px}
+.idioma-sobre{position:absolute;top:22px;left:50%;transform:translateX(-50%);z-index:8;transition:opacity .4s}
+.sobre-pantalla.abierto .idioma-sobre{opacity:0;pointer-events:none}
+.idioma-visor{position:absolute;right:20px;top:14px}
 .btn-auto{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 14px;border-radius:999px;border:1px solid var(--oro);background:rgba(54,8,16,.6);color:var(--oro-c);font-size:13px;font-weight:600;cursor:pointer}
 .btn-auto:focus-visible,.visor-flecha:focus-visible{outline:2px solid var(--oro-c);outline-offset:2px}
 .ico-pausa{width:10px;height:12px;border-left:3px solid currentColor;border-right:3px solid currentColor}
