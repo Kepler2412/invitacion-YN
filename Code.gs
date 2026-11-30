@@ -8,10 +8,12 @@
  *   - "Invitados":  la lista que guardan desde el panel (admin.html)
  */
 
-// Clave del panel. Cámbiala y usa la misma en el panel de invitados.
-const CLAVE_PANEL = "cambia-esta-clave";
-
-const CLAVE_DE_EJEMPLO = "cambia-esta-clave";
+// La clave del panel NO va escrita aquí (el repositorio es público).
+// Se guarda en Apps Script → Configuración del proyecto (⚙) → Propiedades de la secuencia de comandos:
+//   Propiedad: CLAVE_PANEL    Valor: la clave que solo ustedes saben (mínimo 6 caracteres)
+function clavePanel() {
+  return String(PropertiesService.getScriptProperties().getProperty("CLAVE_PANEL") || "");
+}
 
 const COL_RESPUESTAS = ["Fecha", "ID", "Invitado", "Nombre", "Respuesta", "Asistentes", "Cupos", "Mensaje"];
 const COL_INVITADOS = ["ID", "Nombre", "Telefono", "Cupos", "Enviado", "Creado"];
@@ -52,12 +54,13 @@ function doGet(e) {
 
 // Revisa la clave del panel. Tras 10 intentos fallidos bloquea el acceso 15 minutos.
 function validarClave(clave) {
-  if (CLAVE_PANEL === CLAVE_DE_EJEMPLO || String(CLAVE_PANEL).length < 6)
-    return "Falta configurar la clave: cámbiala en Code.gs (CLAVE_PANEL) y vuelve a publicar.";
+  const correcta = clavePanel();
+  if (correcta.length < 6)
+    return "Falta la clave del panel: agrégala en Apps Script → Configuración del proyecto → Propiedades de la secuencia de comandos (CLAVE_PANEL, mínimo 6 caracteres).";
   const cache = CacheService.getScriptCache();
   const intentos = Number(cache.get("fallos") || 0);
   if (intentos >= 10) return "Demasiados intentos. Espera 15 minutos y vuelve a intentar.";
-  if (String(clave || "") !== String(CLAVE_PANEL)) {
+  if (String(clave || "") !== correcta) {
     cache.put("fallos", String(intentos + 1), 900);
     return "Clave incorrecta.";
   }

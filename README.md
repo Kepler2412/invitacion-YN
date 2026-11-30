@@ -50,7 +50,7 @@ Luego, en `index.html`, cambia `TU-USUARIO` y `TU-REPO` en las líneas `og:image
 
 1. Crea una hoja de cálculo nueva en Google Drive.
 2. **Extensiones → Apps Script**, borra lo que haya y pega todo `Code.gs`.
-3. Cambia `CLAVE_PANEL` por una clave que solo ustedes sepan (mínimo 6 caracteres). Con la clave de ejemplo el panel no deja entrar.
+3. La clave del panel no va en el código: en Apps Script entra a **Configuración del proyecto (⚙) → Propiedades de la secuencia de comandos → Agregar propiedad**, con nombre `CLAVE_PANEL` y como valor una clave que solo ustedes sepan (mínimo 6 caracteres). Se puede cambiar ahí mismo cuando quieran, sin volver a implementar.
 4. **Implementar → Nueva implementación → Aplicación web**. Ejecutar como: *Yo*. Quién tiene acceso: *Cualquier persona*. Autoriza los permisos.
 5. Copia la URL que termina en `/exec` y pégala en `SHEETS_URL` de `config.js`.
 6. Abre el panel, escribe la clave y dale **Entrar**. Si cambias `Code.gs` después, vuelve a publicar con **Implementar → Gestionar implementaciones → Editar → Nueva versión**.
