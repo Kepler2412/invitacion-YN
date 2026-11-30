@@ -71,16 +71,19 @@ También puedes cargar una lista desde Excel guardada como CSV (`nombre, telefon
 
 ## 5. Recorrido de la historia
 
-Después de la carta, la historia se ve **capítulo por capítulo**:
+Después de la carta, la historia se ve **capítulo por capítulo** y se reproduce sola. Abajo hay un reproductor como el de la invitación de Germán y Evelyn:
 
-- Pasa sola (barras de progreso arriba). El botón **Pausar / Reproducir** la detiene o la reanuda.
-- Se puede **deslizar** con el dedo, usar las **flechas** o las teclas ← → en el computador.
+- **▶ / ❚❚**: reproduce o pausa la historia.
+- **Barra de avance**: las marcas son los capítulos; se puede tocar o arrastrar para saltar.
+- **AUTO encendido**: los capítulos pasan solos. Si el invitado toca ‹ › o desliza, salta a ese capítulo y la reproducción sigue desde ahí.
+- **AUTO apagado**: el invitado pasa los capítulos a su ritmo.
 - Mantener el dedo presionado sobre la pantalla pausa el avance mientras se lee.
-- Al llegar al Capítulo 7 se detiene para que confirmen con calma. Ahí está el botón **Ver la historia otra vez**.
+
+Al llegar al **Capítulo 7** la reproducción se detiene y baja hasta el botón **Confirmar asistencia**, que lleva a **Tu invitación**: el nombre y los puestos (tomados del enlace, no se pueden cambiar), ceremonia, celebración, vestimenta, regalos y los botones para confirmar. Si alguien abre la página sin enlace personal, no puede confirmar: se le pide usar el enlace que le enviaron.
 
 En `config.js`:
 - `SEGUNDOS_POR_CAPITULO`: tiempo fijo por capítulo (con `0` se calcula según el texto, entre 8 y 16 s).
-- `NARRACION` y `TIEMPOS`: si graban la historia con sus voces, pongan el mp3 en `assets/audio/` y en `TIEMPOS` el segundo en que empieza cada pantalla (8 valores: Había una vez, Cap 1 … Cap 7). Las pantallas pasarán siguiendo el audio, y si el invitado se devuelve o adelanta, el audio salta a ese capítulo.
+- `NARRACION` y `TIEMPOS`: si graban la historia con sus voces, pongan el mp3 en `assets/audio/` y en `TIEMPOS` el segundo en que empieza cada pantalla (8 valores: Había una vez, Cap 1 … Cap 7). El reproductor seguirá el audio.
 
 ## 6. Cambiar las ilustraciones
 

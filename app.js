@@ -7,29 +7,30 @@
   document.documentElement.classList.add("js");
   var reducido = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
-  /* ---------- datos del invitado (vienen en el enlace) ---------- */
+  /* ---------- datos del invitado (vienen en el enlace, no se pueden cambiar) ---------- */
   var q = new URLSearchParams(location.search);
   var invitado = (q.get("para") || "").trim().slice(0, 80);
   var cupos = parseInt(q.get("cupos"), 10);
   if (!(cupos >= 1 && cupos <= 20)) cupos = C.CUPOS_POR_DEFECTO || 2;
   var idInvitado = (q.get("id") || "").replace(/[^\w-]/g, "").slice(0, 40);
+  var enlacePersonal = !!invitado;
   var claveLocal = "rsvp-yn-" + (idInvitado || invitado || "general");
+  var txtPuestos = function (n) { return n === 1 ? "1 puesto" : n + " puestos"; };
+  var txtPersonas = function (n) { return n === 1 ? "1 persona" : n + " personas"; };
 
   /* ---------- textos desde config.js ---------- */
   $$("[data-cfg]").forEach(function (el) {
     var v = C[el.getAttribute("data-cfg")];
     if (v != null && v !== "") el.textContent = v;
   });
-  $("#destinatario").textContent = invitado ? invitado : "Para ti";
+  $("#destinatario").textContent = invitado || "Para ti";
   $("#saludo").textContent = invitado ? "Hola, " + invitado : "Hola";
-  $("#cupos-texto").textContent = cupos === 1 ? "1 puesto" : cupos + " puestos";
-  $("#rsvp-nombre").value = invitado;
-  var sel = $("#rsvp-asistentes");
-  for (var i = cupos; i >= 1; i--) {
-    var o = document.createElement("option");
-    o.value = String(i); o.textContent = i === 1 ? "1 persona" : i + " personas";
-    sel.appendChild(o);
-  }
+  $("#ti-nombre").textContent = invitado || "Invitado especial";
+  $("#ti-cupos").textContent = txtPuestos(cupos);
+  $("#rsvp-resumen").textContent = enlacePersonal
+    ? "Confirmación para " + invitado + " · " + txtPuestos(cupos) + "."
+    : "";
+  if (!enlacePersonal) { $("#rsvp-campos").hidden = true; $("#rsvp-sin-enlace").hidden = false; }
 
   /* ---------- sello de cera (borde irregular) ---------- */
   (function () {
@@ -61,15 +62,14 @@
   petalos($("#sobre .petalos"), 16);
   petalos($("#historia .petalos"), 10);
 
-  /* ---------- música opcional ---------- */
-  var audio = $("#musica"), btnMusica = $("#btn-musica");
+  /* ---------- música de fondo opcional ---------- */
+  var musica = $("#musica"), btnMusica = $("#btn-musica");
   if (C.MUSICA) {
-    audio.src = C.MUSICA;
-    btnMusica.addEventListener("click", function () {
-      if (audio.paused) { audio.play().catch(function () {}); } else { audio.pause(); }
-    });
-    audio.addEventListener("play", function () { btnMusica.classList.remove("pausa"); btnMusica.setAttribute("aria-label", "Pausar la música"); });
-    audio.addEventListener("pause", function () { btnMusica.classList.add("pausa"); btnMusica.setAttribute("aria-label", "Reproducir la música"); });
+    musica.src = C.MUSICA;
+    musica.volume = C.NARRACION ? 0.35 : 1;
+    btnMusica.addEventListener("click", function () { if (musica.paused) musica.play().catch(function () {}); else musica.pause(); });
+    musica.addEventListener("play", function () { btnMusica.classList.remove("pausa"); btnMusica.setAttribute("aria-label", "Pausar la música"); });
+    musica.addEventListener("pause", function () { btnMusica.classList.add("pausa"); btnMusica.setAttribute("aria-label", "Reproducir la música"); });
   }
 
   /* ---------- abrir el sobre ---------- */
@@ -78,7 +78,7 @@
     sobre.classList.add("abierto");
     carta.setAttribute("aria-hidden", "false");
     setTimeout(function () { $("#descubrir").focus({ preventScroll: true }); }, reducido ? 0 : 1400);
-    if (C.MUSICA) { btnMusica.hidden = false; audio.play().catch(function () {}); }
+    if (C.MUSICA) { btnMusica.hidden = false; musica.play().catch(function () {}); }
   });
   $("#descubrir").addEventListener("click", function () {
     sobre.classList.add("fuera");
@@ -93,35 +93,64 @@
     $("#sello").focus({ preventScroll: true });
   });
 
-  /* ---------- VISOR: la historia capítulo por capítulo ---------- */
+  /* =========================================================
+     VISOR: la historia capítulo por capítulo con reproductor
+     - Reproduce automáticamente (con narración si existe,
+       si no con un reloj interno).
+     - AUTO encendido: los capítulos siguen la línea de tiempo;
+       si el invitado avanza o retrocede, la reproducción salta
+       a ese capítulo y continúa.
+     - AUTO apagado: la línea de tiempo sigue, pero el invitado
+       pasa los capítulos a su ritmo.
+     ========================================================= */
   var Visor = (function () {
     var carrusel = $("#carrusel"), diapos = $$(".diapo", carrusel), n = diapos.length;
-    var barras = [], actual = 0, auto = true, sujetando = false, activo = false;
-    var transcurrido = 0, ultimoT = 0, programatico = 0, tScroll = null;
-    var btnAuto = $("#btn-auto"), ant = $("#ant"), sig = $("#sig"), pista = $("#visor-pista");
+    var iCap7 = diapos.indexOf($("#capitulo7"));           // fin de la línea de tiempo
     var narr = $("#narracion");
     var tiempos = (C.TIEMPOS || []).map(Number);
-    var conNarracion = !!(C.NARRACION && tiempos.length >= n - 1);
-    if (conNarracion) narr.src = C.NARRACION;
+    var conNarracion = !!(C.NARRACION && tiempos.length >= iCap7 + 1);
 
-    diapos.forEach(function () {
-      var seg = document.createElement("span"); seg.className = "seg";
-      var i = document.createElement("i"); seg.appendChild(i);
-      $("#progreso").appendChild(seg); barras.push(i);
-    });
+    // inicio de cada capítulo en la línea de tiempo (segundos)
+    var inicios = [], total = 0;
+    if (conNarracion) {
+      narr.src = C.NARRACION;
+      inicios = tiempos.slice(0, iCap7 + 1);
+      total = inicios[iCap7] + 8;
+      narr.addEventListener("loadedmetadata", function () { if (narr.duration) { total = Math.max(inicios[iCap7] + 1, narr.duration); pintarMarcas(); } });
+    } else {
+      var acum = 0;
+      for (var k = 0; k <= iCap7; k++) {
+        inicios.push(acum);
+        if (k < iCap7) {
+          var fija = parseFloat(diapos[k].getAttribute("data-duracion"));
+          var palabras = (diapos[k].textContent || "").trim().split(/\s+/).length;
+          var base = Number(C.SEGUNDOS_POR_CAPITULO) || 0;
+          acum += fija > 0 ? fija : base > 0 ? base : Math.min(16, Math.max(8, 4 + palabras * 0.28));
+        }
+      }
+      total = acum;
+    }
 
-    // duración de cada capítulo: data-duracion, o calculada según la cantidad de texto
-    var duraciones = diapos.map(function (d) {
-      var fija = parseFloat(d.getAttribute("data-duracion"));
-      if (fija > 0) return fija * 1000;
-      var palabras = (d.textContent || "").trim().split(/\s+/).length;
-      var base = Number(C.SEGUNDOS_POR_CAPITULO) || 0;
-      var seg = base > 0 ? base : Math.min(16, Math.max(8, 4 + palabras * 0.28));
-      return seg * 1000;
-    });
+    var actual = 0, auto = true, reproduciendo = false, activo = false, sujetando = false;
+    var tiempo = 0, ultimoT = 0, programatico = 0, tScroll = null;
+    var btnPlay = $("#btn-play"), btnAuto = $("#btn-auto"), track = $("#track"), fill = $("#fill"), lblTiempo = $("#time");
+    var ant = $("#ant"), sig = $("#sig"), puntos = [];
 
-    function pintarBarras(progreso) {
-      barras.forEach(function (b, k) { b.style.width = k < actual ? "100%" : k > actual ? "0%" : Math.round(progreso * 1000) / 10 + "%"; });
+    diapos.forEach(function () { var p = document.createElement("i"); $("#puntos").appendChild(p); puntos.push(p); });
+    function pintarMarcas() {
+      var t = $("#ticks"); t.textContent = "";
+      inicios.slice(1).forEach(function (s) { var m = document.createElement("i"); m.style.left = (s / total * 100) + "%"; t.appendChild(m); });
+    }
+    pintarMarcas();
+
+    function mmss(s) { s = Math.max(0, Math.floor(s)); return Math.floor(s / 60) + ":" + String(s % 60).padStart(2, "0"); }
+    function capituloEn(t) { var c = 0; for (var j = 0; j < inicios.length; j++) if (t >= inicios[j] - 0.05) c = j; return c; }
+    function pintarTiempo() {
+      var p = Math.max(0, Math.min(1, tiempo / total));
+      fill.style.width = (p * 100) + "%";
+      lblTiempo.textContent = mmss(tiempo);
+      track.setAttribute("aria-valuenow", String(Math.round(p * 100)));
+      track.setAttribute("aria-valuetext", mmss(tiempo) + " de " + mmss(total));
     }
     function marcar(i) {
       diapos.forEach(function (d, k) {
@@ -130,88 +159,117 @@
         d.setAttribute("aria-hidden", es ? "false" : "true");
         if ("inert" in d) d.inert = !es;
       });
+      puntos.forEach(function (p, k) { p.classList.toggle("on", k === i); });
       $("#visor-titulo").textContent = diapos[i].getAttribute("data-titulo") || "";
       ant.disabled = i === 0; sig.disabled = i === n - 1;
-      transcurrido = 0; pintarBarras(i === n - 1 ? 1 : 0);
     }
-    function irA(i, origen) {
+    function mostrar(i) {
       i = Math.max(0, Math.min(n - 1, i));
-      var cambio = i !== actual;
+      if (i !== actual) diapos[i].scrollTop = 0;
       actual = i;
-      diapos[i].scrollTop = 0;
       programatico = Date.now();
-      carrusel.scrollTo({ left: i * carrusel.clientWidth, behavior: reducido || origen === "inicio" ? "auto" : "smooth" });
+      carrusel.scrollTo({ left: i * carrusel.clientWidth, behavior: reducido ? "auto" : "smooth" });
       marcar(i);
-      if (conNarracion && origen !== "audio" && (cambio || origen === "inicio")) {
-        try { narr.currentTime = tiempos[i] || 0; } catch (e) {}
-      }
-      if (origen === "manual") ocultarPista();
+      // en el Capítulo 7, bajar suave hasta el botón "Confirmar asistencia"
+      clearTimeout(mostrar.t);
+      if (i === iCap7) mostrar.t = setTimeout(function () {
+        if (actual === iCap7) diapos[iCap7].scrollTo({ top: diapos[iCap7].scrollHeight, behavior: reducido ? "auto" : "smooth" });
+      }, 2600);
     }
-    function ocultarPista() { pista.classList.add("oculta"); }
-    function ponerAuto(v) {
-      auto = v;
-      btnAuto.setAttribute("aria-pressed", v ? "true" : "false");
-      btnAuto.querySelector(".txt").textContent = v ? "Pausar" : "Reproducir";
-      if (conNarracion) { if (v && actual < n - 1) narr.play().catch(function () {}); else narr.pause(); }
+    function buscar(t) {                       // mover la línea de tiempo
+      tiempo = Math.max(0, Math.min(total, t));
+      if (conNarracion) { try { narr.currentTime = tiempo; } catch (e) {} }
+      pintarTiempo();
+    }
+    function reproducir(v) {
+      reproduciendo = v;
+      btnPlay.classList.toggle("pausado", !v);
+      btnPlay.setAttribute("aria-label", v ? "Pausar" : "Reproducir");
+      if (conNarracion) { if (v) narr.play().catch(function () { reproducir(false); }); else narr.pause(); }
       ultimoT = performance.now();
     }
+    function ponerAuto(v) {
+      auto = v;
+      btnAuto.classList.toggle("on", v);
+      btnAuto.setAttribute("aria-pressed", v ? "true" : "false");
+      if (v && actual <= iCap7) mostrar(capituloEn(tiempo));
+    }
+    // navegación del invitado (flechas, deslizar, teclado)
+    function irManual(i) {
+      i = Math.max(0, Math.min(n - 1, i));
+      mostrar(i);
+      if (i <= iCap7) {
+        if (auto) { buscar(inicios[i]); if (i < iCap7 && !reproduciendo) reproducir(true); }
+        if (i === iCap7) reproducir(false);
+      } else {
+        reproducir(false);                     // en "Tu invitación" no se mueve solo
+      }
+    }
 
-    // bucle de reproducción automática
     function tic(t) {
       if (!activo) return;
-      var dt = Math.min(250, t - (ultimoT || t)); ultimoT = t;
-      if (auto && !sujetando && !document.hidden && actual < n - 1) {
-        if (conNarracion) {
-          var ct = narr.currentTime, k = 0;
-          for (var j = 0; j < n; j++) if (tiempos[j] != null && ct >= tiempos[j]) k = j;
-          if (k !== actual && Date.now() - programatico > 900) irA(k, "audio");
-          var ini = tiempos[actual] || 0, fin = tiempos[actual + 1] || (narr.duration || ini + 10);
-          pintarBarras(Math.max(0, Math.min(1, (ct - ini) / Math.max(0.1, fin - ini))));
-        } else {
-          transcurrido += dt;
-          var p = transcurrido / duraciones[actual];
-          if (p >= 1) irA(actual + 1, "auto"); else pintarBarras(p);
+      var dt = Math.min(250, t - (ultimoT || t)) / 1000; ultimoT = t;
+      if (reproduciendo && !document.hidden) {
+        if (conNarracion) tiempo = narr.currentTime || 0;
+        else if (!sujetando) tiempo += dt;
+        if (tiempo >= total) { tiempo = total; reproducir(false); if (auto && actual <= iCap7) mostrar(iCap7); }
+        pintarTiempo();
+        if (auto && actual <= iCap7 && Date.now() - programatico > 900) {
+          var c = capituloEn(tiempo);
+          if (c !== actual) mostrar(c);
         }
       }
       requestAnimationFrame(tic);
     }
 
-    // desplazamiento manual (deslizar con el dedo o la rueda)
+    // deslizar con el dedo
     carrusel.addEventListener("scroll", function () {
       clearTimeout(tScroll);
       tScroll = setTimeout(function () {
         var i = Math.round(carrusel.scrollLeft / carrusel.clientWidth);
-        if (i !== actual && Date.now() - programatico > 700) irA(i, "manual");
+        if (i !== actual && Date.now() - programatico > 700) irManual(i);
       }, 120);
     }, { passive: true });
-    // mantener presionado pausa el avance (como las historias de Instagram)
+    // mantener el dedo presionado pausa el avance mientras lee
     carrusel.addEventListener("pointerdown", function () { sujetando = true; });
     ["pointerup", "pointercancel", "pointerleave"].forEach(function (ev) { carrusel.addEventListener(ev, function () { sujetando = false; }); });
-    // al leer bajando dentro de un capítulo largo, se reinicia el tiempo de ese capítulo
-    diapos.forEach(function (d) { d.addEventListener("scroll", function () { if (d.scrollTop > 10 && !conNarracion) transcurrido = Math.min(transcurrido, duraciones[actual] * 0.5); }, { passive: true }); });
 
-    ant.addEventListener("click", function () { irA(actual - 1, "manual"); });
-    sig.addEventListener("click", function () { irA(actual + 1, "manual"); });
+    // barra de avance: tocar o arrastrar
+    function tiempoDesde(ev) { var r = track.getBoundingClientRect(); return (ev.clientX - r.left) / r.width * total; }
+    var arrastrando = false;
+    track.addEventListener("pointerdown", function (ev) { arrastrando = true; track.setPointerCapture(ev.pointerId); buscar(tiempoDesde(ev)); if (auto) mostrar(capituloEn(tiempo)); });
+    track.addEventListener("pointermove", function (ev) { if (!arrastrando) return; buscar(tiempoDesde(ev)); if (auto) mostrar(capituloEn(tiempo)); });
+    track.addEventListener("pointerup", function () { arrastrando = false; if (tiempo < total && !reproduciendo) reproducir(true); });
+    track.addEventListener("keydown", function (e) {
+      if (e.key === "ArrowRight" || e.key === "ArrowLeft") {
+        buscar(tiempo + (e.key === "ArrowRight" ? 5 : -5)); if (auto) mostrar(capituloEn(tiempo)); e.preventDefault(); e.stopPropagation();
+      }
+    });
+
+    btnPlay.addEventListener("click", function () {
+      if (!reproduciendo && tiempo >= total) { buscar(0); if (auto) mostrar(0); }
+      reproducir(!reproduciendo);
+    });
     btnAuto.addEventListener("click", function () { ponerAuto(!auto); });
+    ant.addEventListener("click", function () { irManual(actual - 1); });
+    sig.addEventListener("click", function () { irManual(actual + 1); });
+    $("#ir-confirmar").addEventListener("click", function () { irManual(diapos.indexOf($("#tu-invitacion"))); });
+    $("#ver-otra-vez").addEventListener("click", function () { ponerAuto(true); irManual(0); reproducir(true); });
     document.addEventListener("keydown", function (e) {
-      if (!activo || /INPUT|TEXTAREA|SELECT/.test((e.target || {}).tagName || "")) return;
-      if (e.key === "ArrowRight") { irA(actual + 1, "manual"); e.preventDefault(); }
-      else if (e.key === "ArrowLeft") { irA(actual - 1, "manual"); e.preventDefault(); }
-      else if (e.key === " " && e.target === document.body) { ponerAuto(!auto); e.preventDefault(); }
+      if (!activo || /INPUT|TEXTAREA|SELECT/.test((e.target || {}).tagName || "") || e.target === track) return;
+      if (e.key === "ArrowRight") { irManual(actual + 1); e.preventDefault(); }
+      else if (e.key === "ArrowLeft") { irManual(actual - 1); e.preventDefault(); }
     });
     window.addEventListener("resize", function () { carrusel.scrollTo({ left: actual * carrusel.clientWidth }); });
-    if (conNarracion) narr.addEventListener("ended", function () { irA(n - 1, "audio"); });
-    $("#ver-otra-vez").addEventListener("click", function () { irA(0, "inicio"); ponerAuto(true); });
+    if (conNarracion) narr.addEventListener("ended", function () { tiempo = total; pintarTiempo(); reproducir(false); if (auto && actual <= iCap7) mostrar(iCap7); });
 
     return {
       iniciar: function () {
-        activo = true; irA(0, "inicio"); ponerAuto(true);
-        $("#historia").focus && carrusel.focus({ preventScroll: true });
+        activo = true;
+        actual = -1; mostrar(0); buscar(0); ponerAuto(true); reproducir(true);
         ultimoT = performance.now(); requestAnimationFrame(tic);
-        setTimeout(ocultarPista, 6000);
       },
-      detener: function () { activo = false; if (conNarracion) narr.pause(); },
-      ir: function (i) { irA(i, "manual"); }
+      detener: function () { activo = false; reproducir(false); }
     };
   })();
 
@@ -238,15 +296,15 @@
     $("#btn-agenda").href = "https://calendar.google.com/calendar/render?" + p.toString();
   })();
 
-  /* ---------- confirmación ---------- */
+  /* ---------- confirmación (nombre y puestos fijos desde el enlace) ---------- */
   var form = $("#rsvp"), campos = $("#rsvp-campos"), hecho = $("#rsvp-hecho"), error = $("#rsvp-error");
   var botonPulsado = null;
   $$("button[type=submit]", form).forEach(function (b) { b.addEventListener("click", function () { botonPulsado = b; }); });
 
   function mensajeWhatsApp(r) {
     var txt = r.respuesta === "si"
-      ? "¡Hola Yeison y Natalia! 💌 Confirmo asistencia a su boda: " + r.nombre + " (" + r.asistentes + (r.asistentes === "1" ? " persona" : " personas") + ")."
-      : "¡Hola Yeison y Natalia! 💌 Soy " + r.nombre + ". Lamentablemente no podremos acompañarlos en la boda.";
+      ? "¡Hola Yeison y Natalia! 💌 Confirmamos asistencia a su boda: " + r.nombre + " (" + txtPersonas(Number(r.asistentes)) + ")."
+      : "¡Hola Yeison y Natalia! 💌 Somos " + r.nombre + ". Lamentablemente no podremos acompañarlos en la boda.";
     if (r.mensaje) txt += "\n\nMensaje: " + r.mensaje;
     return "https://wa.me/" + String(C.WHATSAPP_NOVIOS).replace(/\D/g, "") + "?text=" + encodeURIComponent(txt);
   }
@@ -254,26 +312,27 @@
     campos.hidden = true; hecho.hidden = false;
     $("#rsvp-gracias").textContent = r.respuesta === "si" ? "¡Gracias, " + r.nombre + "!" : "Te vamos a extrañar";
     $("#rsvp-detalle").textContent = r.respuesta === "si"
-      ? "Ya eres parte del capítulo 7. Confirmaste " + (r.asistentes === "1" ? "1 persona." : r.asistentes + " personas.")
+      ? "Ya son parte del capítulo 7. Confirmaron " + txtPersonas(Number(r.asistentes)) + "."
       : "Gracias por avisarnos con cariño.";
     var w = $("#rsvp-whatsapp");
     if (C.WHATSAPP_NOVIOS) { w.href = mensajeWhatsApp(r); w.hidden = false; } else { w.hidden = true; }
     hecho.querySelector(".sello-final").style.display = r.respuesta === "si" ? "" : "none";
   }
-  try {
-    var previa = JSON.parse(localStorage.getItem(claveLocal) || "null");
-    if (previa) mostrarHecho(previa);
-  } catch (e) {}
+  if (enlacePersonal) {
+    try {
+      var previa = JSON.parse(localStorage.getItem(claveLocal) || "null");
+      if (previa) mostrarHecho(previa);
+    } catch (e) {}
+  }
 
   form.addEventListener("submit", function (ev) {
     ev.preventDefault();
+    if (!enlacePersonal) return;
     var respuesta = (botonPulsado && botonPulsado.getAttribute("data-respuesta")) || "si";
-    var nombre = $("#rsvp-nombre").value.trim();
-    if (!nombre) { error.textContent = "Escribe tu nombre, por favor."; error.hidden = false; $("#rsvp-nombre").focus(); return; }
     error.hidden = true;
     var r = {
-      id: idInvitado, invitado: invitado, nombre: nombre, respuesta: respuesta,
-      asistentes: respuesta === "si" ? sel.value : "0", cupos: String(cupos),
+      id: idInvitado, invitado: invitado, nombre: invitado, respuesta: respuesta,
+      asistentes: respuesta === "si" ? String(cupos) : "0", cupos: String(cupos),
       mensaje: $("#rsvp-mensaje").value.trim().slice(0, 500), fecha: new Date().toISOString()
     };
     var listo = function () {
@@ -298,6 +357,6 @@
   });
   $("#rsvp-cambiar").addEventListener("click", function () {
     try { localStorage.removeItem(claveLocal); } catch (e) {}
-    hecho.hidden = true; campos.hidden = false; $("#rsvp-nombre").focus();
+    hecho.hidden = true; campos.hidden = false;
   });
 })();

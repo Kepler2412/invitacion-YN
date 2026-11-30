@@ -85,11 +85,7 @@
 <main id="historia" class="visor" aria-roledescription="carrusel" aria-label="Nuestra historia">
   <div class="petalos" aria-hidden="true"></div>
   <div class="visor-barra">
-    <div class="progreso" id="progreso" aria-hidden="true"></div>
-    <div class="visor-controles">
-      <span class="visor-titulo" id="visor-titulo" aria-live="polite">Había una vez</span>
-      <button type="button" class="btn-auto" id="btn-auto" aria-pressed="true"><span class="ico-pausa" aria-hidden="true"></span><span class="txt">Pausar</span></button>
-    </div>
+    <span class="visor-titulo" id="visor-titulo" aria-live="polite">Había una vez</span>
   </div>
   <div class="carrusel" id="carrusel">
 
@@ -176,9 +172,9 @@
     </div>
   </div></section>
 
-  <section class="diapo diapo-final" id="capitulo7" data-titulo="Capítulo 7" aria-labelledby="cap7"><div class="diapo-in final">
+  <section class="diapo" id="capitulo7" data-titulo="Capítulo 7" aria-labelledby="cap7"><div class="diapo-in final">
     <div class="rotulo rotulo-centro"><span>Capítulo 7.</span><strong id="cap7">El siguiente capítulo lo queremos contigo</strong><em>Nuestra historia nos trajo hasta aquí. Tu presencia hará este capítulo inolvidable.</em></div>
-    <figure class="vineta" style="--alto: 260px"><img src="assets/ilustraciones/cap7.jpg" alt="Ilustración de Yeison y Natalia de espaldas mirando el atardecer en Copacabana" style="object-position: 50% 40%"></figure>
+    <figure class="vineta" style="--alto: 200px"><img src="assets/ilustraciones/cap7.jpg" alt="Ilustración de Yeison y Natalia de espaldas mirando el atardecer en Copacabana" style="object-position: 50% 40%"></figure>
 
     <div class="fecha-grande">
       <span class="monograma">Y &amp; N</span>
@@ -187,6 +183,18 @@
       <span class="ciudad" data-cfg="CIUDAD">Copacabana</span>
       <span class="nota-fecha"><span data-cfg="FECHA_LARGA">Sábado 13 de febrero de 2027</span>, <span data-cfg="FECHA_NOTA">un día antes de San Valentín</span></span>
       <span class="cuenta" id="cuenta" aria-live="polite">♥ Faltan … días</span>
+    </div>
+
+    <button type="button" class="btn-oro btn-confirmar" id="ir-confirmar">Confirmar asistencia <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button>
+  </div></section>
+
+  <section class="diapo diapo-final" id="tu-invitacion" data-titulo="Tu invitación" aria-labelledby="t-invitacion"><div class="diapo-in final">
+    <div class="tarjeta-invitado pergamino">
+      <h2 class="titulo-vibes vino" id="t-invitacion">Tu invitación</h2>
+      <p class="ti-etiqueta">Esta invitación es para</p>
+      <p class="ti-nombre" id="ti-nombre">Invitado especial</p>
+      <p class="ti-etiqueta">Puestos reservados</p>
+      <p class="ti-cupos" id="ti-cupos">2</p>
     </div>
 
     <dl class="detalles">
@@ -223,16 +231,14 @@
 
     <form class="rsvp pergamino" id="rsvp" novalidate>
       <h2 class="titulo-vibes vino">Confirma tu asistencia</h2>
-      <p>Reservamos <strong id="cupos-texto">2 puestos</strong> para ustedes. Por favor confírmennos antes del <span data-cfg="FECHA_LIMITE"></span>.</p>
+      <p>Por favor confírmennos antes del <span data-cfg="FECHA_LIMITE"></span>.</p>
+      <p class="rsvp-sin-enlace" id="rsvp-sin-enlace" hidden>Para confirmar, abre el enlace personal que te enviamos por WhatsApp.</p>
       <div class="rsvp-campos" id="rsvp-campos">
-        <label for="rsvp-nombre">Nombre</label>
-        <input id="rsvp-nombre" name="nombre" type="text" autocomplete="name" required>
-        <label for="rsvp-asistentes">¿Cuántos asistirán?</label>
-        <select id="rsvp-asistentes" name="asistentes"></select>
+        <p class="rsvp-resumen" id="rsvp-resumen"></p>
         <label for="rsvp-mensaje">Un mensaje para nosotros (opcional)</label>
         <textarea id="rsvp-mensaje" name="mensaje" rows="3"></textarea>
         <p class="rsvp-error" id="rsvp-error" role="alert" hidden></p>
-        <button type="submit" class="btn-vino" data-respuesta="si">¡Ahí estaremos!</button>
+        <button type="submit" class="btn-vino" data-respuesta="si">¡Sí, asistiremos!</button>
         <button type="submit" class="btn-suave" data-respuesta="no">Lamentablemente no podremos ir</button>
       </div>
       <div class="rsvp-hecho" id="rsvp-hecho" hidden>
@@ -249,9 +255,21 @@
     <div class="acciones-final"><button type="button" class="btn-texto claro" id="ver-otra-vez">Ver la historia otra vez</button><button type="button" class="btn-texto claro" id="volver-sobre">Volver a ver el sobre</button></div>
   </div></section>
   </div>
-  <button type="button" class="visor-flecha ant" id="ant" aria-label="Capítulo anterior"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg></button>
-  <button type="button" class="visor-flecha sig" id="sig" aria-label="Capítulo siguiente"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button>
-  <p class="visor-pista" id="visor-pista" aria-hidden="true">Desliza para pasar de capítulo</p>
+  <div class="dock">
+    <div class="player">
+      <button type="button" class="pbtn" id="btn-play" aria-label="Pausar"><span class="ico" aria-hidden="true"></span></button>
+      <div class="track" id="track" role="slider" tabindex="0" aria-label="Avance de la historia" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+        <div class="fill" id="fill"></div><div class="ticks" id="ticks"></div>
+      </div>
+      <span class="time" id="time">0:00</span>
+      <button type="button" class="auto on" id="btn-auto" aria-pressed="true" title="Pasar los capítulos automáticamente">AUTO</button>
+    </div>
+    <nav class="controles" aria-label="Pasar capítulos">
+      <button type="button" class="nav" id="ant" aria-label="Capítulo anterior"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg></button>
+      <div class="puntos" id="puntos" aria-hidden="true"></div>
+      <button type="button" class="nav" id="sig" aria-label="Capítulo siguiente"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button>
+    </nav>
+  </div>
 </main>
 
 <button type="button" class="btn-musica" id="btn-musica" aria-label="Pausar la música" hidden>♪</button>
