@@ -29,7 +29,7 @@ h2{margin:0 0 12px;font-size:17px;color:var(--rojo)}
 .dato span{font-size:12px;color:var(--gris)}
 .aviso{margin:10px 0 0;padding:10px 12px;border-radius:10px;background:#FFF1E6;border:1px solid #F2C9A6;font-size:14px}
 .aviso.ok{background:#EEF7F1;border-color:#BFDCC9}
-form.fila{display:grid;grid-template-columns:2fr 1.4fr .7fr auto;gap:8px;align-items:end}
+form.fila{display:grid;grid-template-columns:2fr 1.3fr .7fr 1fr auto;gap:8px;align-items:end}
 @media (max-width:640px){form.fila{grid-template-columns:1fr 1fr}form.fila .ancho{grid-column:1 / -1}}
 label{display:flex;flex-direction:column;gap:4px;font-size:12px;font-weight:600;color:var(--gris)}
 input,select{min-height:44px;border:1px solid #DCC9A8;border-radius:10px;padding:8px 10px;font:inherit;font-size:15px;background:var(--crema);color:var(--cafe)}
@@ -52,6 +52,7 @@ button:focus-visible,.btn:focus-visible{outline:2px solid var(--oro-o);outline-o
 .chip.si{background:#DFF1E6;color:#1F6B3E}
 .chip.no{background:#F6E0E0;color:#8A1C1C}
 .chip.env{background:#E6ECF7;color:#2E4A7A}
+.chip.en{background:#EFE6F7;color:#5B2E7A}
 .msg{grid-column:1 / -1;font-size:13px;font-style:italic;color:var(--gris);background:#fff;border-radius:8px;padding:6px 10px}
 .vacio{color:var(--gris);font-size:14px;text-align:center;padding:20px}
 .toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--cafe);color:#fff;padding:10px 16px;border-radius:10px;font-size:14px;z-index:9;box-shadow:0 6px 18px rgba(0,0,0,.25)}
@@ -121,11 +122,14 @@ header .salir{margin-left:auto;min-height:38px;background:transparent;border-col
       <label>Puestos
         <select id="n-cupos"></select>
       </label>
+      <label>Idioma de la invitación
+        <select id="n-idioma"><option value="es">Español</option><option value="en">Inglés</option></select>
+      </label>
       <button type="submit">Agregar</button>
     </form>
     <details style="margin-top:12px">
       <summary>Cargar muchos invitados desde Excel (CSV)</summary>
-      <p class="mini">Guarda tu Excel como CSV con las columnas: <b>nombre, telefono, cupos</b> (en ese orden, con o sin encabezado).</p>
+      <p class="mini">Guarda tu Excel como CSV con las columnas: <b>nombre, telefono, cupos, idioma</b> (en ese orden, con o sin encabezado). En idioma escribe <b>es</b> o <b>en</b>; si lo dejas vacío queda en español.</p>
       <input type="file" id="csv" accept=".csv,text/csv">
     </details>
   </section>
@@ -162,7 +166,7 @@ header .salir{margin-left:auto;min-height:38px;background:transparent;border-col
     return u.replace(/index\.html$/, "");
   }
   function enlace(inv) {
-    return base() + "?para=" + encodeURIComponent(inv.nombre) + "&cupos=" + inv.cupos + "&id=" + encodeURIComponent(inv.id);
+    return base() + "?para=" + encodeURIComponent(inv.nombre) + "&cupos=" + inv.cupos + "&id=" + encodeURIComponent(inv.id) + (inv.idioma === "en" ? "&lang=en" : "");
   }
   function telefono(t) {
     var n = String(t || "").replace(/\D/g, "");
@@ -225,6 +229,7 @@ header .salir{margin-left:auto;min-height:38px;background:transparent;border-col
       if (e === "si") chip("si", "Confirmó " + r.asistentes + (r.asistentes == 1 ? " persona" : " personas"));
       else if (e === "no") chip("no", "No asiste"); else chip("pend", "Sin responder");
       if (inv.enviado) chip("env", "Enviada");
+      chip(inv.idioma === "en" ? "en" : "pend", inv.idioma === "en" ? "Inglés" : "Español");
       var t = document.createElement("span"); t.textContent = inv.cupos + (inv.cupos == 1 ? " puesto" : " puestos") + (inv.telefono ? " · " + inv.telefono : ""); meta.appendChild(t);
       izq.appendChild(meta); card.appendChild(izq);
       card.appendChild(document.createElement("span"));
@@ -233,7 +238,8 @@ header .salir{margin-left:auto;min-height:38px;background:transparent;border-col
       var acc = document.createElement("div"); acc.className = "acciones";
       function boton(txt, cls, fn) { var b = document.createElement("button"); b.type = "button"; b.textContent = txt; if (cls) b.className = cls; b.addEventListener("click", fn); acc.appendChild(b); }
       boton("💬 Enviar por WhatsApp", "wa", function () {
-        var msg = (C.MENSAJE_WHATSAPP || "{enlace}").replace(/\{nombre\}/g, inv.nombre).replace(/\{enlace\}/g, enlace(inv));
+        var plantilla = inv.idioma === "en" ? (C.MENSAJE_WHATSAPP_EN || C.MENSAJE_WHATSAPP) : C.MENSAJE_WHATSAPP;
+        var msg = (plantilla || "{enlace}").replace(/\{nombre\}/g, inv.nombre).replace(/\{enlace\}/g, enlace(inv));
         var tel = telefono(inv.telefono);
         window.open("https://wa.me/" + tel + "?text=" + encodeURIComponent(msg), "_blank", "noopener");
         inv.enviado = true; guardar();
@@ -243,6 +249,10 @@ header .salir{margin-left:auto;min-height:38px;background:transparent;border-col
         (navigator.clipboard ? navigator.clipboard.writeText(u) : Promise.reject()).then(function () { toast("Enlace copiado"); }, function () { window.prompt("Copia el enlace:", u); });
       });
       boton("Ver", "sec", function () { window.open(enlace(inv), "_blank", "noopener"); });
+      boton(inv.idioma === "en" ? "Pasar a español" : "Pasar a inglés", "sec", function () {
+        inv.idioma = inv.idioma === "en" ? "es" : "en"; guardar();
+        toast("Invitación de " + inv.nombre + " en " + (inv.idioma === "en" ? "inglés" : "español") + (inv.enviado ? ". Envíala de nuevo para que le llegue el enlace nuevo." : ""));
+      });
       boton("Eliminar", "peligro", function () {
         if (confirm("¿Eliminar la invitación de " + inv.nombre + "?")) { invitados = invitados.filter(function (x) { return x.id !== inv.id; }); guardar(); }
       });
@@ -254,7 +264,7 @@ header .salir{margin-left:auto;min-height:38px;background:transparent;border-col
   $("#form-nuevo").addEventListener("submit", function (ev) {
     ev.preventDefault();
     var nombre = $("#n-nombre").value.trim(); if (!nombre) return;
-    invitados.unshift({ id: nuevoId(), nombre: nombre, telefono: $("#n-tel").value.trim(), cupos: Number($("#n-cupos").value), enviado: false, creado: new Date().toISOString() });
+    invitados.unshift({ id: nuevoId(), nombre: nombre, telefono: $("#n-tel").value.trim(), cupos: Number($("#n-cupos").value), idioma: $("#n-idioma").value === "en" ? "en" : "es", enviado: false, creado: new Date().toISOString() });
     $("#n-nombre").value = ""; $("#n-tel").value = ""; $("#n-nombre").focus();
     guardar(); toast("Invitación agregada");
   });
@@ -283,7 +293,8 @@ header .salir{margin-left:auto;min-height:38px;background:transparent;border-col
         if (idx === 0 && /nombre/i.test(c[0])) return;
         if (!c[0]) return;
         var cup = parseInt(c[2], 10); if (!(cup >= 1 && cup <= 20)) cup = C.CUPOS_POR_DEFECTO || 2;
-        invitados.push({ id: nuevoId(), nombre: c[0].slice(0, 80), telefono: (c[1] || "").slice(0, 20), cupos: cup, enviado: false, creado: new Date().toISOString() });
+        var idi = /^(en|ingl|engl)/i.test(c[3] || "") ? "en" : "es";
+        invitados.push({ id: nuevoId(), nombre: c[0].slice(0, 80), telefono: (c[1] || "").slice(0, 20), cupos: cup, idioma: idi, enviado: false, creado: new Date().toISOString() });
         n++;
       });
       guardar(); toast(n + " invitados cargados");
@@ -293,8 +304,8 @@ header .salir{margin-left:auto;min-height:38px;background:transparent;border-col
   });
   $("#btn-exportar").addEventListener("click", function () {
     function c(v) { v = String(v == null ? "" : v); return /[",;\n]/.test(v) ? '"' + v.replace(/"/g, '""') + '"' : v; }
-    var filas = [["nombre", "telefono", "cupos", "estado", "asistentes", "mensaje", "enlace"]];
-    invitados.forEach(function (inv) { var r = respuestas[inv.id] || {}; var e = estado(inv); filas.push([inv.nombre, inv.telefono, inv.cupos, e === "si" ? "confirmó" : e === "no" ? "no asiste" : "sin responder", r.asistentes || "", r.mensaje || "", enlace(inv)]); });
+    var filas = [["nombre", "telefono", "cupos", "idioma", "estado", "asistentes", "mensaje", "enlace"]];
+    invitados.forEach(function (inv) { var r = respuestas[inv.id] || {}; var e = estado(inv); filas.push([inv.nombre, inv.telefono, inv.cupos, inv.idioma === "en" ? "en" : "es", e === "si" ? "confirmó" : e === "no" ? "no asiste" : "sin responder", r.asistentes || "", r.mensaje || "", enlace(inv)]); });
     var blob = new Blob(["﻿" + filas.map(function (f) { return f.map(c).join(","); }).join("\n")], { type: "text/csv;charset=utf-8" });
     var a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = "invitados-boda-YN.csv"; a.click();
   });
@@ -304,7 +315,7 @@ header .salir{margin-left:auto;min-height:38px;background:transparent;border-col
     return fetch(C.SHEETS_URL + "?clave=" + encodeURIComponent(k), { cache: "no-store" }).then(function (r) { return r.json(); });
   }
   function cargar(d) {
-    invitados = (d.invitados || []).map(function (x) { return { id: String(x.id), nombre: String(x.nombre), telefono: String(x.telefono || ""), cupos: Number(x.cupos) || 1, enviado: !!x.enviado, creado: x.creado || "" }; });
+    invitados = (d.invitados || []).map(function (x) { return { id: String(x.id), nombre: String(x.nombre), telefono: String(x.telefono || ""), cupos: Number(x.cupos) || 1, idioma: String(x.idioma || "").toLowerCase() === "en" ? "en" : "es", enviado: !!x.enviado, creado: x.creado || "" }; });
     respuestas = {};
     (d.respuestas || []).forEach(function (r) { var k = String(r.id || r.invitado || r.nombre); respuestas[k] = { respuesta: r.respuesta, asistentes: r.asistentes, nombre: r.nombre, mensaje: r.mensaje, fecha: r.fecha }; });
     pintar();

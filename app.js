@@ -15,20 +15,47 @@
   var idInvitado = (q.get("id") || "").replace(/[^\w-]/g, "").slice(0, 40);
   var enlacePersonal = !!invitado;
   var claveLocal = "rsvp-yn-" + (idInvitado || invitado || "general");
-  var txtPuestos = function (n) { return n === 1 ? "1 puesto" : n + " puestos"; };
-  var txtPersonas = function (n) { return n === 1 ? "1 persona" : n + " personas"; };
+
+  /* ---------- idioma (el enlace trae &lang=en para invitados en inglés) ---------- */
+  var EN = (q.get("lang") || "").toLowerCase() === "en";
+  var t = function (es, en) { return EN ? en : es; };
+  if (EN) {
+    document.documentElement.lang = "en";
+    (window.TEXTOS_EN || []).forEach(function (fila) {
+      var el = fila[0] === "title" ? document.querySelector("title") : $(fila[0]);
+      if (!el) return;
+      var modo = fila[1], v = fila[2];
+      if (modo.charAt(0) === "@") el.setAttribute(modo.slice(1), v);
+      else if (modo === "html") el.innerHTML = v;
+      else if (modo === "t0") {
+        var nodo = Array.prototype.filter.call(el.childNodes, function (x) { return x.nodeType === 3 && x.nodeValue.trim(); })[0];
+        if (nodo) nodo.nodeValue = v; else el.insertBefore(document.createTextNode(v), el.firstChild);
+      } else el.textContent = v;
+    });
+  }
+  var txtPuestos = function (n) { return n === 1 ? t("1 puesto", "1 seat") : n + t(" puestos", " seats"); };
+  var txtPersonas = function (n) { return n === 1 ? t("1 persona", "1 person") : n + t(" personas", " people"); };
 
   /* ---------- textos desde config.js ---------- */
+  function cfg(clave) {
+    var v = C[clave];
+    if (!EN) return v;
+    var en = (C.EN || {})[clave];
+    if (en != null && en !== "") return en;
+    if (typeof v === "string" && /^\s*\[.*\]\s*$/.test(v)) return "[to be confirmed]";
+    return v;
+  }
   $$("[data-cfg]").forEach(function (el) {
-    var v = C[el.getAttribute("data-cfg")];
+    var v = cfg(el.getAttribute("data-cfg"));
     if (v != null && v !== "") el.textContent = v;
   });
-  $("#destinatario").textContent = invitado || "Para ti";
-  $("#saludo").textContent = invitado ? "Hola, " + invitado : "Hola";
-  $("#ti-nombre").textContent = invitado || "Invitado especial";
+  $$(".polaroid").forEach(function (b) { b.setAttribute("aria-label", t("Ver foto: ", "See photo: ") + b.getAttribute("data-lugar")); });
+  $("#destinatario").textContent = invitado || t("Para ti", "For you");
+  $("#saludo").textContent = invitado ? t("Hola, ", "Hi, ") + invitado : t("Hola", "Hi");
+  $("#ti-nombre").textContent = invitado || t("Invitado especial", "Special guest");
   $("#ti-cupos").textContent = txtPuestos(cupos);
   $("#rsvp-resumen").textContent = enlacePersonal
-    ? "Confirmación para " + invitado + " · " + txtPuestos(cupos) + "."
+    ? t("Confirmación para ", "RSVP for ") + invitado + " · " + txtPuestos(cupos) + "."
     : "";
   if (!enlacePersonal) { $("#rsvp-campos").hidden = true; $("#rsvp-sin-enlace").hidden = false; }
 
@@ -68,8 +95,8 @@
     musica.src = C.MUSICA;
     musica.volume = C.NARRACION ? 0.35 : 1;
     btnMusica.addEventListener("click", function () { if (musica.paused) musica.play().catch(function () {}); else musica.pause(); });
-    musica.addEventListener("play", function () { btnMusica.classList.remove("pausa"); btnMusica.setAttribute("aria-label", "Pausar la música"); });
-    musica.addEventListener("pause", function () { btnMusica.classList.add("pausa"); btnMusica.setAttribute("aria-label", "Reproducir la música"); });
+    musica.addEventListener("play", function () { btnMusica.classList.remove("pausa"); btnMusica.setAttribute("aria-label", t("Pausar la música", "Pause the music")); });
+    musica.addEventListener("pause", function () { btnMusica.classList.add("pausa"); btnMusica.setAttribute("aria-label", t("Reproducir la música", "Play the music")); });
   }
 
   /* ---------- abrir el sobre ---------- */
@@ -150,7 +177,7 @@
       fill.style.width = (p * 100) + "%";
       lblTiempo.textContent = mmss(tiempo);
       track.setAttribute("aria-valuenow", String(Math.round(p * 100)));
-      track.setAttribute("aria-valuetext", mmss(tiempo) + " de " + mmss(total));
+      track.setAttribute("aria-valuetext", mmss(tiempo) + t(" de ", " of ") + mmss(total));
     }
     function marcar(i) {
       diapos.forEach(function (d, k) {
@@ -184,7 +211,7 @@
     function reproducir(v) {
       reproduciendo = v;
       btnPlay.classList.toggle("pausado", !v);
-      btnPlay.setAttribute("aria-label", v ? "Pausar" : "Reproducir");
+      btnPlay.setAttribute("aria-label", v ? t("Pausar", "Pause") : t("Reproducir", "Play"));
       if (conNarracion) { if (v) narr.play().catch(function () { reproducir(false); }); else narr.pause(); }
       ultimoT = performance.now();
     }
@@ -307,8 +334,8 @@
   /* ---------- cuenta regresiva ---------- */
   function cuenta() {
     var dias = Math.ceil((new Date(C.FECHA_ISO).getTime() - Date.now()) / 86400000);
-    var t = dias > 1 ? "Faltan " + dias + " días" : dias === 1 ? "¡Es mañana!" : dias === 0 ? "¡Hoy es el día!" : "¡Gracias por acompañarnos!";
-    $("#cuenta").textContent = "♥ " + t;
+    var txt = dias > 1 ? t("Faltan " + dias + " días", dias + " days to go") : dias === 1 ? t("¡Es mañana!", "It's tomorrow!") : dias === 0 ? t("¡Hoy es el día!", "Today is the day!") : t("¡Gracias por acompañarnos!", "Thank you for celebrating with us!");
+    $("#cuenta").textContent = "♥ " + txt;
   }
   cuenta(); setInterval(cuenta, 3600000);
 
@@ -319,10 +346,10 @@
     function f(x) { return x.getFullYear() + String(x.getMonth() + 1).padStart(2, "0") + String(x.getDate()).padStart(2, "0"); }
     var p = new URLSearchParams({
       action: "TEMPLATE",
-      text: "Boda " + (C.NOMBRES || "Yeison & Natalia"),
+      text: t("Boda ", "Wedding of ") + (C.NOMBRES || "Yeison & Natalia"),
       dates: f(d) + "/" + f(sig),
-      details: "¡Nos casamos! " + (C.FECHA_NOTA || ""),
-      location: (C.SALON_NOMBRE || "") + ", " + (C.SALON_DIRECCION || "")
+      details: t("¡Nos casamos! ", "We're getting married! ") + (cfg("FECHA_NOTA") || ""),
+      location: (C.SALON_NOMBRE || "") + ", " + (cfg("SALON_DIRECCION") || "")
     });
     $("#btn-agenda").href = "https://calendar.google.com/calendar/render?" + p.toString();
   })();
@@ -334,17 +361,17 @@
 
   function mensajeWhatsApp(r) {
     var txt = r.respuesta === "si"
-      ? "¡Hola Yeison y Natalia! 💌 Confirmamos asistencia a su boda: " + r.nombre + " (" + txtPersonas(Number(r.asistentes)) + ")."
-      : "¡Hola Yeison y Natalia! 💌 Somos " + r.nombre + ". Lamentablemente no podremos acompañarlos en la boda.";
-    if (r.mensaje) txt += "\n\nMensaje: " + r.mensaje;
+      ? t("¡Hola Yeison y Natalia! Confirmamos asistencia a su boda: ", "Hi Yeison and Natalia! We're confirming our attendance at your wedding: ") + r.nombre + " (" + txtPersonas(Number(r.asistentes)) + ")."
+      : t("¡Hola Yeison y Natalia! Somos ", "Hi Yeison and Natalia! This is ") + r.nombre + t(". Lamentablemente no podremos acompañarlos en la boda.", ". Unfortunately, we won't be able to join you at the wedding.");
+    if (r.mensaje) txt += t("\n\nMensaje: ", "\n\nMessage: ") + r.mensaje;
     return "https://wa.me/" + String(C.WHATSAPP_NOVIOS).replace(/\D/g, "") + "?text=" + encodeURIComponent(txt);
   }
   function mostrarHecho(r) {
     campos.hidden = true; hecho.hidden = false;
-    $("#rsvp-gracias").textContent = r.respuesta === "si" ? "¡Gracias, " + r.nombre + "!" : "Te vamos a extrañar";
+    $("#rsvp-gracias").textContent = r.respuesta === "si" ? t("¡Gracias, ", "Thank you, ") + r.nombre + "!" : t("Te vamos a extrañar", "We'll miss you");
     $("#rsvp-detalle").textContent = r.respuesta === "si"
-      ? "Ya son parte de nuestra historia. Confirmaron " + txtPersonas(Number(r.asistentes)) + "."
-      : "Gracias por avisarnos con cariño.";
+      ? t("Ya son parte de nuestra historia. Confirmaron ", "You're now part of our story. Confirmed: ") + txtPersonas(Number(r.asistentes)) + "."
+      : t("Gracias por avisarnos con cariño.", "Thank you for letting us know.");
     var w = $("#rsvp-whatsapp");
     if (C.WHATSAPP_NOVIOS) { w.href = mensajeWhatsApp(r); w.hidden = false; } else { w.hidden = true; }
     hecho.querySelector(".sello-final").style.display = r.respuesta === "si" ? "" : "none";
@@ -375,7 +402,7 @@
       fetch(C.SHEETS_URL, { method: "POST", mode: "no-cors", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify(r) })
         .then(listo)
         .catch(function () {
-          error.textContent = "No pudimos guardar tu respuesta. Revisa tu conexión e inténtalo de nuevo" + (C.WHATSAPP_NOVIOS ? ", o avísanos por WhatsApp." : ".");
+          error.textContent = t("No pudimos guardar tu respuesta. Revisa tu conexión e inténtalo de nuevo", "We couldn't save your answer. Check your connection and try again") + (C.WHATSAPP_NOVIOS ? t(", o avísanos por WhatsApp.", ", or let us know on WhatsApp.") : ".");
           error.hidden = false;
         })
         .then(function () { $$("button", campos).forEach(function (b) { b.disabled = false; }); });

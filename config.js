@@ -39,7 +39,7 @@ window.CONFIG = {
 
   // WhatsApp de los novios, solo números con indicativo. Ej: "573001234567"
   // Si no hay Google Sheets, el botón de confirmar abre WhatsApp con este número.
-  WHATSAPP_NOVIOS: "",
+  WHATSAPP_NOVIOS: "573176974071",
 
   // URL de la aplicación web de Google Apps Script (ver README). Déjalo vacío si no la usan.
   SHEETS_URL: "https://script.google.com/macros/s/AKfycbxmwUTxB7dLNgJcszdUL5BszpRU5f0w51d31g8wqzfcHpqlu4R6T27Z501lAy3C0XqW/exec",
@@ -62,7 +62,27 @@ window.CONFIG = {
   NARRACION: "",
   TIEMPOS: [],
 
-  // Mensaje que envía el panel por WhatsApp. {nombre} y {enlace} se reemplazan solos.
+  // Mensajes que envía el panel por WhatsApp, según el idioma de cada invitado.
+  // {nombre} y {enlace} se reemplazan solos. Sin emojis: WhatsApp de computador
+  // los daña cuando llegan desde un enlace y se ven como «�».
   MENSAJE_WHATSAPP:
-    "Hola {nombre} 💌\n\nTenemos algo muy especial que contarte. Te llegó una invitación hecha con todo nuestro amor:\n\n{enlace}\n\nCon cariño,\nYeison & Natalia ❤️"
+    "Hola {nombre}\n\nTenemos algo muy especial que contarte. Te llegó una invitación hecha con todo nuestro amor:\n\n{enlace}\n\nCon cariño,\nYeison & Natalia",
+  MENSAJE_WHATSAPP_EN:
+    "Hi {nombre}!\n\nWe have something very special to tell you. You've received an invitation made with all our love:\n\n{enlace}\n\nWith love,\nYeison & Natalia",
+
+  // ===== Versión en inglés (enlaces con &lang=en) =====
+  // Solo los textos que cambian. Lo que no esté aquí se toma del español
+  // (por ejemplo las horas). Los pendientes [ ] salen como "[to be confirmed]".
+  // Cuando definan FECHA_LIMITE o CEREMONIA_LUGAR, escríbanlos también aquí en inglés.
+  EN: {
+    FECHA_LARGA: "Saturday, February 13, 2027",
+    FECHA_NOTA: "the day before Valentine's Day",
+    CEREMONIA_LUGAR: "",
+    SALON_DIRECCION: "Vereda El Llano, Copacabana (Antioquia) · Medellín – Bogotá highway",
+    VESTIMENTA: "Formal, in black",
+    VESTIMENTA_NOTA: "with a red accessory",
+    REGALOS: "Envelope shower (cash gifts)",
+    REGALOS_NOTA: "Your presence is the best gift; if you'd like to give us something more, there will be a box for envelopes.",
+    FECHA_LIMITE: ""
+  }
 };

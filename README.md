@@ -65,7 +65,9 @@ En `admin.html`: agrega cada invitado (nombre como va en el sobre, WhatsApp y pu
 https://kepler2412.github.io/invitacion-YN/?para=Germán%20y%20Evelyn&cupos=2&id=abc123
 ```
 
-También puedes cargar una lista desde Excel guardada como CSV (`nombre, telefono, cupos`).
+También puedes cargar una lista desde Excel guardada como CSV (`nombre, telefono, cupos, idioma`).
+
+**Idioma:** cada invitación puede ir en español o en inglés. Se elige al agregar al invitado (o con **Pasar a inglés / Pasar a español** en su tarjeta). El enlace en inglés lleva `&lang=en` y el mensaje de WhatsApp sale en ese idioma (`MENSAJE_WHATSAPP_EN`). Los textos en inglés de la historia están en `idiomas.js`, y los de `config.js` en el bloque `EN`.
 
 > El panel pide la clave para entrar y solo funciona conectado a Google Sheets: la lista y las respuestas se leen y se guardan en la hoja, nunca en el navegador. Así ambos ven lo mismo desde cualquier celular o computador. La sesión se cierra al cerrar la pestaña o con **Salir**. Tras 10 claves equivocadas, el acceso se bloquea 15 minutos.
 

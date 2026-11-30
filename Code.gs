@@ -16,7 +16,7 @@ function clavePanel() {
 }
 
 const COL_RESPUESTAS = ["Fecha", "ID", "Invitado", "Nombre", "Respuesta", "Asistentes", "Cupos", "Mensaje"];
-const COL_INVITADOS = ["ID", "Nombre", "Telefono", "Cupos", "Enviado", "Creado"];
+const COL_INVITADOS = ["ID", "Nombre", "Telefono", "Cupos", "Enviado", "Creado", "Idioma"];
 
 function doPost(e) {
   const lock = LockService.getScriptLock();
@@ -30,7 +30,7 @@ function doPost(e) {
       const sh = hoja("Invitados", COL_INVITADOS);
       sh.getRange(2, 1, Math.max(sh.getLastRow() - 1, 1), COL_INVITADOS.length).clearContent();
       const filas = (d.invitados || []).map(function (i) {
-        return [i.id, i.nombre, i.telefono || "", Number(i.cupos) || 1, i.enviado ? "sí" : "", i.creado || ""].map(limpio);
+        return [i.id, i.nombre, i.telefono || "", Number(i.cupos) || 1, i.enviado ? "sí" : "", i.creado || "", i.idioma === "en" ? "en" : "es"].map(limpio);
       });
       if (filas.length) sh.getRange(2, 1, filas.length, COL_INVITADOS.length).setValues(filas);
       return salida({ ok: true });
@@ -75,6 +75,12 @@ function hoja(nombre, encabezados) {
     sh.appendRow(encabezados);
     sh.setFrozenRows(1);
     sh.getRange(1, 1, 1, encabezados.length).setFontWeight("bold");
+  } else {
+    // Si se agregan columnas nuevas, actualiza los encabezados de la hoja existente
+    const actuales = sh.getRange(1, 1, 1, encabezados.length).getValues()[0];
+    if (actuales.join("|") !== encabezados.join("|")) {
+      sh.getRange(1, 1, 1, encabezados.length).setValues([encabezados]).setFontWeight("bold");
+    }
   }
   return sh;
 }
