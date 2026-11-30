@@ -45,7 +45,7 @@ window.CONFIG = {
   SHEETS_URL: "",
 
   // Dirección pública de la invitación (GitHub Pages). Ej: "https://kepler2412.github.io/invitacion-YN/"
-  URL_PUBLICA: "",
+  URL_PUBLICA: "https://kepler2412.github.io/invitacion-YN/",
 
   // Música de fondo opcional (ej: "assets/audio/cancion.mp3"). Suena al abrir el sobre.
   MUSICA: "",
