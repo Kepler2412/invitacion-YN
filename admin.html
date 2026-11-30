@@ -57,12 +57,35 @@ button:focus-visible,.btn:focus-visible{outline:2px solid var(--oro-o);outline-o
 .toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--cafe);color:#fff;padding:10px 16px;border-radius:10px;font-size:14px;z-index:9;box-shadow:0 6px 18px rgba(0,0,0,.25)}
 details summary{cursor:pointer;font-weight:600;color:var(--rojo)}
 .mini{font-size:13px;color:var(--gris);margin:6px 0 0}
+.acceso{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:20px;background:radial-gradient(120% 90% at 50% 0%,#8E1B2C 0%,var(--vino) 55%,#2E060D 100%)}
+.acceso form{width:min(380px,100%);background:var(--crema);border:1px solid var(--oro);border-radius:18px;padding:26px 22px;box-shadow:0 18px 40px rgba(0,0,0,.4);display:flex;flex-direction:column;gap:14px;text-align:center}
+.acceso .mono{font-family:Italianno,"Great Vibes",cursive;font-size:64px;line-height:.9;color:var(--rojo)}
+.acceso h1{margin:0;font-size:19px;color:var(--vino)}
+.acceso p{margin:0;font-size:14px;color:var(--gris)}
+.acceso label{text-align:left}
+.acceso .error{color:#8A1C1C;background:#F6E0E0;border-radius:10px;padding:8px 10px;font-size:14px}
+.barra-sync{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between}
+header .salir{margin-left:auto;min-height:38px;background:transparent;border-color:#F0D9A6;color:#F0D9A6}
 </style>
 </head>
 <body>
+<section class="acceso" id="acceso">
+  <form id="form-acceso" autocomplete="on">
+    <span class="mono">Y &amp; N</span>
+    <h1>Panel de invitados</h1>
+    <p id="acceso-texto">Escribe la clave del panel para entrar. Es la misma clave que pusieron en Code.gs (Google Sheets).</p>
+    <label>Clave del panel
+      <input type="password" id="clave" required autocomplete="current-password">
+    </label>
+    <p class="error" id="acceso-error" role="alert" hidden></p>
+    <button type="submit" id="btn-entrar">Entrar</button>
+  </form>
+</section>
+<div id="panel" hidden>
 <header>
   <span class="mono">Y <span class="amp">&amp;</span> N</span>
   <div><h1>Panel de invitados</h1><p>Crea enlaces personalizados, envíalos por WhatsApp y revisa quién confirmó.</p></div>
+  <button type="button" class="salir" id="btn-salir">Salir</button>
 </header>
 <main>
   <section class="tarjeta" aria-labelledby="t-resumen">
@@ -79,14 +102,11 @@ details summary{cursor:pointer;font-weight:600;color:var(--rojo)}
   </section>
 
   <section class="tarjeta" aria-labelledby="t-sync">
-    <h2 id="t-sync">Conexión con Google Sheets</h2>
-    <div class="herr">
-      <label class="buscar">Clave del panel (la misma de Code.gs)
-        <input type="password" id="clave" autocomplete="current-password" placeholder="Solo si conectaron Google Sheets">
-      </label>
-      <button type="button" class="sec" id="btn-actualizar">Traer respuestas e invitados</button>
+    <h2 id="t-sync">Google Sheets</h2>
+    <div class="barra-sync">
+      <p class="mini" id="estado-sync" style="margin:0">Conectado.</p>
+      <button type="button" class="sec" id="btn-actualizar">Actualizar respuestas</button>
     </div>
-    <p class="mini" id="estado-sync">Sin conectar: la lista se guarda solo en este navegador.</p>
   </section>
 
   <section class="tarjeta" aria-labelledby="t-nuevo">
@@ -122,6 +142,7 @@ details summary{cursor:pointer;font-weight:600;color:var(--rojo)}
     <div class="lista" id="lista"></div>
   </section>
 </main>
+</div>
 <div class="toast" id="toast" role="status" hidden></div>
 
 <script>
@@ -129,12 +150,11 @@ details summary{cursor:pointer;font-weight:600;color:var(--rojo)}
   "use strict";
   var C = window.CONFIG || {};
   var $ = function (s) { return document.querySelector(s); };
-  var CLAVE_LS = "invitados-yn", CLAVE_PASS = "panel-yn-clave";
-  var invitados = [], respuestas = {};
+  var SESION = "panel-yn-sesion";
+  var invitados = [], respuestas = {}, clave = "";
 
-  try { invitados = JSON.parse(localStorage.getItem(CLAVE_LS) || "[]"); } catch (e) { invitados = []; }
-  try { respuestas = JSON.parse(localStorage.getItem(CLAVE_LS + "-resp") || "{}"); } catch (e) { respuestas = {}; }
-  $("#clave").value = localStorage.getItem(CLAVE_PASS) || "";
+  // Nada se guarda en el navegador: todo vive en Google Sheets. Limpia restos de versiones anteriores.
+  try { ["invitados-yn", "invitados-yn-resp", "panel-yn-clave"].forEach(function (k) { localStorage.removeItem(k); }); } catch (e) {}
   for (var i = 1; i <= 10; i++) { var o = document.createElement("option"); o.value = i; o.textContent = i; if (i === (C.CUPOS_POR_DEFECTO || 2)) o.selected = true; $("#n-cupos").appendChild(o); }
 
   function base() {
@@ -152,13 +172,19 @@ details summary{cursor:pointer;font-weight:600;color:var(--rojo)}
   function nuevoId() { return Math.random().toString(36).slice(2, 8) + Date.now().toString(36).slice(-3); }
   function toast(t) { var el = $("#toast"); el.textContent = t; el.hidden = false; clearTimeout(toast.t); toast.t = setTimeout(function () { el.hidden = true; }, 2400); }
 
-  function guardar(sync) {
-    localStorage.setItem(CLAVE_LS, JSON.stringify(invitados));
-    if (sync !== false && C.SHEETS_URL && $("#clave").value) {
-      fetch(C.SHEETS_URL, { method: "POST", mode: "no-cors", headers: { "Content-Type": "text/plain;charset=utf-8" },
-        body: JSON.stringify({ accion: "invitados", clave: $("#clave").value, invitados: invitados }) }).catch(function () { toast("No se pudo guardar en Google Sheets"); });
-    }
+  function guardar() {
     pintar();
+    if (!clave) return;
+    $("#estado-sync").textContent = "Guardando en Google Sheets…";
+    fetch(C.SHEETS_URL, { method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" },
+      body: JSON.stringify({ accion: "invitados", clave: clave, invitados: invitados }) })
+      .then(function (r) { return r.json(); })
+      .then(function (d) {
+        if (d && d.ok) { $("#estado-sync").textContent = "Guardado en Google Sheets · " + new Date().toLocaleTimeString("es-CO"); return; }
+        if (d && /clave/i.test(d.error || "")) { salir("La clave cambió. Vuelve a entrar."); return; }
+        throw new Error();
+      })
+      .catch(function () { toast("No se pudo guardar en Google Sheets"); $("#estado-sync").textContent = "⚠ El último cambio no se guardó. Revisa tu conexión y toca «Actualizar respuestas»."; });
   }
 
   function estado(inv) {
@@ -234,7 +260,6 @@ details summary{cursor:pointer;font-weight:600;color:var(--rojo)}
   });
   $("#buscar").addEventListener("input", pintar);
   $("#filtro").addEventListener("change", pintar);
-  $("#clave").addEventListener("change", function () { localStorage.setItem(CLAVE_PASS, $("#clave").value); });
 
   // CSV
   function partirCSV(linea) {
@@ -274,36 +299,67 @@ details summary{cursor:pointer;font-weight:600;color:var(--rojo)}
     var a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = "invitados-boda-YN.csv"; a.click();
   });
 
-  // Google Sheets
-  function traer() {
-    if (!C.SHEETS_URL) { toast("Primero pon SHEETS_URL en config.js"); return; }
-    var clave = $("#clave").value; if (!clave) { toast("Escribe la clave del panel"); $("#clave").focus(); return; }
-    localStorage.setItem(CLAVE_PASS, clave);
-    $("#estado-sync").textContent = "Consultando Google Sheets…";
-    fetch(C.SHEETS_URL + "?clave=" + encodeURIComponent(clave)).then(function (r) { return r.json(); }).then(function (d) {
-      if (!d.ok) { $("#estado-sync").textContent = d.error || "No se pudo leer la hoja."; return; }
-      if (d.invitados && d.invitados.length) {
-        invitados = d.invitados.map(function (x) { return { id: String(x.id), nombre: String(x.nombre), telefono: String(x.telefono || ""), cupos: Number(x.cupos) || 1, enviado: !!x.enviado, creado: x.creado || "" }; });
+  // Google Sheets: es la base de datos y la puerta de entrada del panel
+  function consultar(k) {
+    return fetch(C.SHEETS_URL + "?clave=" + encodeURIComponent(k), { cache: "no-store" }).then(function (r) { return r.json(); });
+  }
+  function cargar(d) {
+    invitados = (d.invitados || []).map(function (x) { return { id: String(x.id), nombre: String(x.nombre), telefono: String(x.telefono || ""), cupos: Number(x.cupos) || 1, enviado: !!x.enviado, creado: x.creado || "" }; });
+    respuestas = {};
+    (d.respuestas || []).forEach(function (r) { var k = String(r.id || r.invitado || r.nombre); respuestas[k] = { respuesta: r.respuesta, asistentes: r.asistentes, nombre: r.nombre, mensaje: r.mensaje, fecha: r.fecha }; });
+    pintar();
+    $("#estado-sync").textContent = "Actualizado: " + new Date().toLocaleString("es-CO") + " · " + (d.respuestas || []).length + " respuestas.";
+  }
+  function entrar(k, desdeSesion) {
+    var err = $("#acceso-error"), btn = $("#btn-entrar");
+    err.hidden = true; btn.disabled = true; btn.textContent = "Verificando…";
+    consultar(k).then(function (d) {
+      if (!d || !d.ok) { var x = new Error((d && d.error) || "Clave incorrecta."); x.servidor = true; throw x; }
+      clave = k;
+      try { sessionStorage.setItem(SESION, k); } catch (e) {}
+      cargar(d);
+      $("#acceso").hidden = true; $("#panel").hidden = false;
+    }).catch(function (e) {
+      try { sessionStorage.removeItem(SESION); } catch (x) {}
+      if (!desdeSesion) {
+        err.textContent = e.servidor ? e.message : "No se pudo conectar con Google Sheets. Revisa tu internet y vuelve a intentar.";
+        err.hidden = false; $("#clave").select();
       }
-      respuestas = {};
-      (d.respuestas || []).forEach(function (r) { var k = String(r.id || r.invitado || r.nombre); respuestas[k] = { respuesta: r.respuesta, asistentes: r.asistentes, nombre: r.nombre, mensaje: r.mensaje, fecha: r.fecha }; });
-      localStorage.setItem(CLAVE_LS + "-resp", JSON.stringify(respuestas));
-      guardar(false);
-      $("#estado-sync").textContent = "Actualizado: " + new Date().toLocaleString("es-CO") + " · " + (d.respuestas || []).length + " respuestas.";
-    }).catch(function () { $("#estado-sync").textContent = "No se pudo conectar con Google Sheets. Revisa SHEETS_URL y que la aplicación web esté publicada para 'Cualquier persona'."; });
+    }).then(function () { btn.disabled = false; btn.textContent = "Entrar"; });
+  }
+  function salir(motivo) {
+    clave = ""; invitados = []; respuestas = {};
+    try { sessionStorage.removeItem(SESION); } catch (e) {}
+    $("#lista").textContent = ""; $("#clave").value = "";
+    $("#panel").hidden = true; $("#acceso").hidden = false;
+    var err = $("#acceso-error"); if (motivo) { err.textContent = motivo; err.hidden = false; } else err.hidden = true;
+    $("#clave").focus();
+  }
+  function traer() {
+    $("#estado-sync").textContent = "Consultando Google Sheets…";
+    consultar(clave).then(function (d) {
+      if (!d.ok) { salir("La clave cambió. Vuelve a entrar."); return; }
+      cargar(d);
+    }).catch(function () { $("#estado-sync").textContent = "No se pudo conectar con Google Sheets. Intenta de nuevo."; });
   }
   $("#btn-actualizar").addEventListener("click", traer);
+  $("#btn-salir").addEventListener("click", function () { salir(); });
+  $("#form-acceso").addEventListener("submit", function (ev) { ev.preventDefault(); var k = $("#clave").value; if (k) entrar(k, false); });
 
   // Estado de la configuración
   var faltan = [];
   if (!C.URL_PUBLICA) faltan.push("URL_PUBLICA (los enlaces usarán la dirección de esta página)");
-  if (!C.SHEETS_URL) faltan.push("SHEETS_URL (las confirmaciones no se guardarán en Google Sheets)");
   if (!C.WHATSAPP_NOVIOS) faltan.push("WHATSAPP_NOVIOS");
   var ac = $("#aviso-config");
   if (faltan.length) { ac.textContent = "Pendiente en config.js: " + faltan.join(" · ") + "."; } else { ac.textContent = "Configuración completa."; ac.classList.add("ok"); }
 
-  pintar();
-  if (C.SHEETS_URL && $("#clave").value) traer();
+  if (!C.SHEETS_URL) {
+    $("#acceso-texto").textContent = "El panel todavía no está conectado a Google Sheets. Pon la dirección de la aplicación web en SHEETS_URL (config.js) para poder entrar.";
+    $("#clave").disabled = true; $("#btn-entrar").disabled = true;
+  } else {
+    var guardada = ""; try { guardada = sessionStorage.getItem(SESION) || ""; } catch (e) {}
+    if (guardada) entrar(guardada, true); else $("#clave").focus();
+  }
 })();
 </script>
 </body>

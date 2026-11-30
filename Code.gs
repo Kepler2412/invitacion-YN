@@ -11,6 +11,8 @@
 // Clave del panel. Cámbiala y usa la misma en el panel de invitados.
 const CLAVE_PANEL = "cambia-esta-clave";
 
+const CLAVE_DE_EJEMPLO = "cambia-esta-clave";
+
 const COL_RESPUESTAS = ["Fecha", "ID", "Invitado", "Nombre", "Respuesta", "Asistentes", "Cupos", "Mensaje"];
 const COL_INVITADOS = ["ID", "Nombre", "Telefono", "Cupos", "Enviado", "Creado"];
 
@@ -21,7 +23,8 @@ function doPost(e) {
     const d = JSON.parse((e && e.postData && e.postData.contents) || "{}");
 
     if (d.accion === "invitados") {
-      if (d.clave !== CLAVE_PANEL) return salida({ ok: false, error: "Clave incorrecta" });
+      const fallo = validarClave(d.clave);
+      if (fallo) return salida({ ok: false, error: fallo });
       const sh = hoja("Invitados", COL_INVITADOS);
       sh.getRange(2, 1, Math.max(sh.getLastRow() - 1, 1), COL_INVITADOS.length).clearContent();
       const filas = (d.invitados || []).map(function (i) {
@@ -42,8 +45,23 @@ function doPost(e) {
 
 function doGet(e) {
   const p = (e && e.parameter) || {};
-  if (p.clave !== CLAVE_PANEL) return salida({ ok: false, error: "Clave incorrecta" });
+  const fallo = validarClave(p.clave);
+  if (fallo) return salida({ ok: false, error: fallo });
   return salida({ ok: true, invitados: leer("Invitados", COL_INVITADOS), respuestas: leer("Respuestas", COL_RESPUESTAS) });
+}
+
+// Revisa la clave del panel. Tras 10 intentos fallidos bloquea el acceso 15 minutos.
+function validarClave(clave) {
+  if (CLAVE_PANEL === CLAVE_DE_EJEMPLO || String(CLAVE_PANEL).length < 6)
+    return "Falta configurar la clave: cámbiala en Code.gs (CLAVE_PANEL) y vuelve a publicar.";
+  const cache = CacheService.getScriptCache();
+  const intentos = Number(cache.get("fallos") || 0);
+  if (intentos >= 10) return "Demasiados intentos. Espera 15 minutos y vuelve a intentar.";
+  if (String(clave || "") !== String(CLAVE_PANEL)) {
+    cache.put("fallos", String(intentos + 1), 900);
+    return "Clave incorrecta.";
+  }
+  return "";
 }
 
 function hoja(nombre, encabezados) {

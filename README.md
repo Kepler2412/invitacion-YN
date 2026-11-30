@@ -46,14 +46,14 @@ En el repo: **Settings → Pages → Deploy from a branch → `main` / `(root)` 
 
 Luego, en `index.html`, cambia `TU-USUARIO` y `TU-REPO` en las líneas `og:image` y `og:url` (vista previa de WhatsApp), y pon la misma dirección en `URL_PUBLICA` de `config.js`.
 
-## 3. Conectar Google Sheets (recomendado)
+## 3. Conectar Google Sheets (obligatorio para el panel)
 
 1. Crea una hoja de cálculo nueva en Google Drive.
 2. **Extensiones → Apps Script**, borra lo que haya y pega todo `Code.gs`.
-3. Cambia `CLAVE_PANEL` por una clave que solo ustedes sepan.
+3. Cambia `CLAVE_PANEL` por una clave que solo ustedes sepan (mínimo 6 caracteres). Con la clave de ejemplo el panel no deja entrar.
 4. **Implementar → Nueva implementación → Aplicación web**. Ejecutar como: *Yo*. Quién tiene acceso: *Cualquier persona*. Autoriza los permisos.
 5. Copia la URL que termina en `/exec` y pégala en `SHEETS_URL` de `config.js`.
-6. En el panel, escribe la clave y dale **Traer respuestas e invitados**.
+6. Abre el panel, escribe la clave y dale **Entrar**. Si cambias `Code.gs` después, vuelve a publicar con **Implementar → Gestionar implementaciones → Editar → Nueva versión**.
 
 La hoja crea sola las pestañas **Respuestas** e **Invitados**. Si no conectan Sheets, al confirmar se abre WhatsApp con el mensaje listo para ustedes (si `WHATSAPP_NOVIOS` está lleno).
 
@@ -67,7 +67,7 @@ https://kepler2412.github.io/invitacion-YN/?para=Germán%20y%20Evelyn&cupos=2&id
 
 También puedes cargar una lista desde Excel guardada como CSV (`nombre, telefono, cupos`).
 
-> La lista de invitados se guarda en el navegador donde la crean (y en Google Sheets si está conectado). Usen siempre el mismo navegador o conecten Sheets para que ambos vean lo mismo.
+> El panel pide la clave para entrar y solo funciona conectado a Google Sheets: la lista y las respuestas se leen y se guardan en la hoja, nunca en el navegador. Así ambos ven lo mismo desde cualquier celular o computador. La sesión se cierra al cerrar la pestaña o con **Salir**. Tras 10 claves equivocadas, el acceso se bloquea 15 minutos.
 
 ## 5. Recorrido de la historia
 
