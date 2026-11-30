@@ -42,7 +42,7 @@ window.CONFIG = {
   WHATSAPP_NOVIOS: "",
 
   // URL de la aplicación web de Google Apps Script (ver README). Déjalo vacío si no la usan.
-  SHEETS_URL: "https://script.google.com/macros/s/AKfycbz3zPL2XNgTp4dh7efV7O0qpq32fdndeNBlgpwTuBN3647caYItUODqFI9R9s1rgT-I/exec",
+  SHEETS_URL: "https://script.google.com/macros/s/AKfycby-NTG12QS-FDCzLllu-YoIIAcqNi4P7Ast19X41jbvpwAWYo7YMvEV_9GBa0rTZXmG/exec",
 
   // Dirección pública de la invitación (GitHub Pages). Ej: "https://kepler2412.github.io/invitacion-YN/"
   URL_PUBLICA: "https://kepler2412.github.io/invitacion-YN/",
