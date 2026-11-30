@@ -69,7 +69,20 @@ También puedes cargar una lista desde Excel guardada como CSV (`nombre, telefon
 
 > La lista de invitados se guarda en el navegador donde la crean (y en Google Sheets si está conectado). Usen siempre el mismo navegador o conecten Sheets para que ambos vean lo mismo.
 
-## 5. Cambiar las ilustraciones
+## 5. Recorrido de la historia
+
+Después de la carta, la historia se ve **capítulo por capítulo**:
+
+- Pasa sola (barras de progreso arriba). El botón **Pausar / Reproducir** la detiene o la reanuda.
+- Se puede **deslizar** con el dedo, usar las **flechas** o las teclas ← → en el computador.
+- Mantener el dedo presionado sobre la pantalla pausa el avance mientras se lee.
+- Al llegar al Capítulo 7 se detiene para que confirmen con calma. Ahí está el botón **Ver la historia otra vez**.
+
+En `config.js`:
+- `SEGUNDOS_POR_CAPITULO`: tiempo fijo por capítulo (con `0` se calcula según el texto, entre 8 y 16 s).
+- `NARRACION` y `TIEMPOS`: si graban la historia con sus voces, pongan el mp3 en `assets/audio/` y en `TIEMPOS` el segundo en que empieza cada pantalla (8 valores: Había una vez, Cap 1 … Cap 7). Las pantallas pasarán siguiendo el audio, y si el invitado se devuelve o adelanta, el audio salta a ese capítulo.
+
+## 6. Cambiar las ilustraciones
 
 Las ilustraciones actuales salen de la imagen que diseñó Natalia (recortadas, por eso se ven algo suaves). Para la versión final, generen cada una por separado, **sin texto**, y reemplacen el archivo con el mismo nombre en `assets/ilustraciones/`. Tamaño sugerido: 1200 px de ancho.
 

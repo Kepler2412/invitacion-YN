@@ -50,6 +50,18 @@ window.CONFIG = {
   // Música de fondo opcional (ej: "assets/audio/cancion.mp3"). Suena al abrir el sobre.
   MUSICA: "",
 
+  // ===== Recorrido de la historia (capítulo por capítulo) =====
+  // Segundos que dura cada capítulo en la reproducción automática.
+  // 0 = automático según la cantidad de texto (entre 8 y 16 segundos).
+  SEGUNDOS_POR_CAPITULO: 0,
+
+  // Narración opcional con sus voces (ej: "assets/audio/narracion.mp3").
+  // Si la usan, TIEMPOS dice en qué segundo del audio empieza cada pantalla:
+  // [Había una vez, Cap 1, Cap 2, Cap 3, Cap 4, Cap 5, Cap 6, Cap 7]
+  // Ej: [0, 14, 27, 41, 58, 72, 88, 101]. Las pantallas pasan solas siguiendo el audio.
+  NARRACION: "",
+  TIEMPOS: [],
+
   // Mensaje que envía el panel por WhatsApp. {nombre} y {enlace} se reemplazan solos.
   MENSAJE_WHATSAPP:
     "Hola {nombre} 💌\n\nTenemos algo muy especial que contarte. Te llegó una carta de amor de nuestra parte:\n\n{enlace}\n\nCon cariño,\nYeison & Natalia ❤️"

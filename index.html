@@ -82,10 +82,18 @@
 </section>
 
 <!-- ================= LA HISTORIA ================= -->
-<main id="historia" class="pagina" tabindex="-1">
-  <div class="petalos fijo" aria-hidden="true"></div>
+<main id="historia" class="visor" aria-roledescription="carrusel" aria-label="Nuestra historia">
+  <div class="petalos" aria-hidden="true"></div>
+  <div class="visor-barra">
+    <div class="progreso" id="progreso" aria-hidden="true"></div>
+    <div class="visor-controles">
+      <span class="visor-titulo" id="visor-titulo" aria-live="polite">Había una vez</span>
+      <button type="button" class="btn-auto" id="btn-auto" aria-pressed="true"><span class="ico-pausa" aria-hidden="true"></span><span class="txt">Pausar</span></button>
+    </div>
+  </div>
+  <div class="carrusel" id="carrusel">
 
-  <section class="portada revelar">
+  <section class="diapo" data-titulo="Había una vez"><div class="diapo-in portada">
     <figure class="vineta vineta-portada">
       <img src="assets/ilustraciones/portada.jpg" alt="Ilustración de Yeison y Natalia abrazados entre rosas rojas" width="1200" height="824">
     </figure>
@@ -103,77 +111,76 @@
         <span class="titulo-kaushan">De una reunión de trabajo a una vida juntos</span>
       </div>
     </div>
-  </section>
+  </div></section>
 
-  <section class="capitulo revelar" aria-labelledby="cap1">
+  <section class="diapo" data-titulo="Capítulo 1" aria-labelledby="cap1"><div class="diapo-in capitulo">
     <div class="rotulo"><span>Capítulo 1.</span><strong id="cap1">Una reunión que lo cambió todo</strong></div>
-    <figure class="vineta inclina-izq" style="--alto: 210px"><img src="assets/ilustraciones/cap1.jpg" alt="Ilustración de Yeison y Natalia en una oficina" loading="lazy" style="object-position: 50% 40%"><span class="corazon-dibujo" aria-hidden="true"></span></figure>
+    <figure class="vineta inclina-izq" style="--alto: 210px"><img src="assets/ilustraciones/cap1.jpg" alt="Ilustración de Yeison y Natalia en una oficina" style="object-position: 50% 40%"><span class="corazon-dibujo" aria-hidden="true"></span></figure>
     <div class="globo a-la-derecha">
       <p><strong>Todo comenzó en un encuentro de trabajo.</strong><br>Ninguno de los dos imaginaba que aquella reunión sería el inicio de algo tan grande.</p>
     </div>
-  </section>
+  </div></section>
 
-  <section class="capitulo revelar derecha" aria-labelledby="cap2">
+  <section class="diapo" data-titulo="Capítulo 2" aria-labelledby="cap2"><div class="diapo-in capitulo derecha">
     <div class="rotulo"><span>Capítulo 2.</span><strong id="cap2">Ya no queríamos separarnos</strong></div>
-    <figure class="vineta inclina-der" style="--alto: 270px"><img src="assets/ilustraciones/cap2.jpg" alt="Ilustración de Yeison y Natalia con gafas de sol" loading="lazy" style="object-position: 50% 35%"></figure>
+    <figure class="vineta inclina-der" style="--alto: 270px"><img src="assets/ilustraciones/cap2.jpg" alt="Ilustración de Yeison y Natalia con gafas de sol" style="object-position: 50% 35%"></figure>
     <div class="globo a-la-izquierda">
       <p>Entre conversaciones, sonrisas y mil planes, descubrimos que juntos todo era mejor.</p>
       <p class="aparte">Y vaya que se volvieron a ver… ¡muchísimas veces!</p>
     </div>
-  </section>
+  </div></section>
 
-  <section class="capitulo revelar" aria-labelledby="cap3">
+  <section class="diapo" data-titulo="Capítulo 3" aria-labelledby="cap3"><div class="diapo-in capitulo">
     <div class="rotulo"><span>Capítulo 3.</span><strong id="cap3">Dos personalidades, un mismo equipo</strong></div>
-    <figure class="vineta inclina-izq" style="--alto: 290px"><img src="assets/ilustraciones/cap3.jpg" alt="Ilustración de Yeison pensativo y Natalia sacando la lengua" loading="lazy" style="object-position: 50% 30%"></figure>
+    <figure class="vineta inclina-izq" style="--alto: 290px"><img src="assets/ilustraciones/cap3.jpg" alt="Ilustración de Yeison pensativo y Natalia sacando la lengua" style="object-position: 50% 30%"></figure>
     <div class="globo a-la-derecha">
       <p><strong>Él</strong>, con esa inteligencia que encuentra soluciones hasta para lo inesperado.</p>
       <p class="sep-corazon" aria-hidden="true">♥</p>
       <p><strong>Ella</strong>, con esa alegría que convierte cualquier día en una aventura.</p>
       <p class="aparte">Diferentes en muchas cosas, pero perfectos juntos.</p>
     </div>
-  </section>
+  </div></section>
 
-  <section class="capitulo revelar derecha" aria-labelledby="cap4">
+  <section class="diapo" data-titulo="Capítulo 4" aria-labelledby="cap4"><div class="diapo-in capitulo derecha">
     <div class="rotulo"><span>Capítulo 4.</span><strong id="cap4">Cinco años de aventuras</strong></div>
-    <figure class="vineta inclina-der" style="--alto: 290px"><img src="assets/ilustraciones/cap4.jpg" alt="Ilustración de Yeison besando la mejilla de Natalia de viaje" loading="lazy" style="object-position: 50% 35%"><span class="sello-anios" aria-hidden="true">5 Años <i>♥</i></span></figure>
+    <figure class="vineta inclina-der" style="--alto: 290px"><img src="assets/ilustraciones/cap4.jpg" alt="Ilustración de Yeison besando la mejilla de Natalia de viaje" style="object-position: 50% 35%"><span class="sello-anios" aria-hidden="true">5 Años <i>♥</i></span></figure>
     <div class="globo a-la-izquierda">
       <p>Cinco años de historias, risas, viajes, aprendizajes y una sola decisión: <strong class="vino">seguir eligiéndonos.</strong></p>
     </div>
     <div class="polaroids">
-      <figure style="--r: -6deg"><img src="assets/fotos/guatape.jpg" alt="Foto en Guatapé" loading="lazy"><figcaption>Guatapé</figcaption></figure>
-      <figure style="--r: 4deg"><img src="assets/fotos/mar.jpg" alt="Foto en la playa" loading="lazy"><figcaption>El mar</figcaption></figure>
-      <figure style="--r: -3deg"><img src="assets/fotos/cartagena.jpg" alt="Foto al atardecer en Cartagena" loading="lazy"><figcaption>Cartagena</figcaption></figure>
-      <figure style="--r: 6deg"><img src="assets/fotos/jardin.jpg" alt="Foto en Jardín, Antioquia" loading="lazy"><figcaption>Jardín</figcaption></figure>
+      <figure style="--r: -6deg"><img src="assets/fotos/guatape.jpg" alt="Foto en Guatapé"><figcaption>Guatapé</figcaption></figure>
+      <figure style="--r: 4deg"><img src="assets/fotos/mar.jpg" alt="Foto en la playa"><figcaption>El mar</figcaption></figure>
+      <figure style="--r: -3deg"><img src="assets/fotos/cartagena.jpg" alt="Foto al atardecer en Cartagena"><figcaption>Cartagena</figcaption></figure>
+      <figure style="--r: 6deg"><img src="assets/fotos/jardin.jpg" alt="Foto en Jardín, Antioquia"><figcaption>Jardín</figcaption></figure>
     </div>
-  </section>
+  </div></section>
 
-  <section class="capitulo revelar" aria-labelledby="cap5">
+  <section class="diapo" data-titulo="Capítulo 5" aria-labelledby="cap5"><div class="diapo-in capitulo">
     <div class="rotulo"><span>Capítulo 5.</span><strong id="cap5">La gran pregunta</strong></div>
     <figure class="vineta inclina-izq noche" style="--alto: 310px">
-      <img src="assets/ilustraciones/cap5.jpg" alt="Ilustración de Yeison arrodillado pidiéndole matrimonio a Natalia" loading="lazy" style="object-position: 50% 40%">
+      <img src="assets/ilustraciones/cap5.jpg" alt="Ilustración de Yeison arrodillado pidiéndole matrimonio a Natalia" style="object-position: 50% 40%">
       <span class="pregunta">“¿Quieres seguir escribiendo esta historia conmigo?”</span>
       <span class="respuesta-si">¡Sí! <i>♥</i></span>
     </figure>
     <div class="globo a-la-derecha">
       <p>Después de tantos momentos compartidos, llegó una pregunta que cambiaría nuestro destino para siempre…</p>
     </div>
-  </section>
+  </div></section>
 
-  <section class="capitulo revelar derecha" aria-labelledby="cap6">
+  <section class="diapo" data-titulo="Capítulo 6" aria-labelledby="cap6"><div class="diapo-in capitulo derecha">
     <div class="rotulo"><span>Capítulo 6.</span><strong id="cap6">¡Nos casamos!</strong></div>
-    <figure class="vineta inclina-der" style="--alto: 300px"><img src="assets/ilustraciones/cap6.jpg" alt="Ilustración de Yeison y Natalia vestidos de novios" loading="lazy" style="object-position: 50% 30%"></figure>
+    <figure class="vineta inclina-der" style="--alto: 300px"><img src="assets/ilustraciones/cap6.jpg" alt="Ilustración de Yeison y Natalia vestidos de novios" style="object-position: 50% 30%"></figure>
     <div class="globo a-la-izquierda">
       <p>Y después de cinco años de escribir capítulos maravillosos, hemos decidido comenzar el más importante de todos…</p>
       <p class="aparte grande">¡Nos casamos!</p>
     </div>
-  </section>
+  </div></section>
 
-  <!-- ================= CAPÍTULO 7 ================= -->
-  <section id="capitulo7" class="final" aria-labelledby="cap7">
-    <div class="rotulo rotulo-centro revelar"><span>Capítulo 7.</span><strong id="cap7">El siguiente capítulo lo queremos contigo</strong><em>Nuestra historia nos trajo hasta aquí. Tu presencia hará este capítulo inolvidable.</em></div>
-    <figure class="vineta revelar" style="--alto: 260px"><img src="assets/ilustraciones/cap7.jpg" alt="Ilustración de Yeison y Natalia de espaldas mirando el atardecer en Copacabana" loading="lazy" style="object-position: 50% 40%"></figure>
+  <section class="diapo diapo-final" id="capitulo7" data-titulo="Capítulo 7" aria-labelledby="cap7"><div class="diapo-in final">
+    <div class="rotulo rotulo-centro"><span>Capítulo 7.</span><strong id="cap7">El siguiente capítulo lo queremos contigo</strong><em>Nuestra historia nos trajo hasta aquí. Tu presencia hará este capítulo inolvidable.</em></div>
+    <figure class="vineta" style="--alto: 260px"><img src="assets/ilustraciones/cap7.jpg" alt="Ilustración de Yeison y Natalia de espaldas mirando el atardecer en Copacabana" style="object-position: 50% 40%"></figure>
 
-    <div class="fecha-grande revelar">
+    <div class="fecha-grande">
       <span class="monograma">Y &amp; N</span>
       <span class="divisor" aria-hidden="true"><i></i>♥<i></i></span>
       <span class="fecha-cinzel grande" data-cfg="FECHA_CORTA">13 · 02 · 2027</span>
@@ -182,7 +189,7 @@
       <span class="cuenta" id="cuenta" aria-live="polite">♥ Faltan … días</span>
     </div>
 
-    <dl class="detalles revelar">
+    <dl class="detalles">
       <div class="detalle">
         <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="15" r="6"/><path d="M9 5l3-2 3 2-3 3z"/></svg>
         <dt>Ceremonia</dt>
@@ -214,7 +221,7 @@
       </div>
     </dl>
 
-    <form class="rsvp pergamino revelar" id="rsvp" novalidate>
+    <form class="rsvp pergamino" id="rsvp" novalidate>
       <h2 class="titulo-vibes vino">Confirma tu asistencia</h2>
       <p>Reservamos <strong id="cupos-texto">2 puestos</strong> para ustedes. Por favor confírmennos antes del <span data-cfg="FECHA_LIMITE"></span>.</p>
       <div class="rsvp-campos" id="rsvp-campos">
@@ -237,14 +244,19 @@
       </div>
     </form>
 
-    <div class="te-esperamos revelar">¡Te esperamos! <span aria-hidden="true">♡</span></div>
+    <div class="te-esperamos">¡Te esperamos! <span aria-hidden="true">♡</span></div>
     <p class="frase-final">Nos encontramos por casualidad, nos elegimos por amor y ahora queremos caminar juntos para siempre.</p>
-    <button type="button" class="btn-texto claro" id="volver-sobre">Volver a ver el sobre</button>
-  </section>
+    <div class="acciones-final"><button type="button" class="btn-texto claro" id="ver-otra-vez">Ver la historia otra vez</button><button type="button" class="btn-texto claro" id="volver-sobre">Volver a ver el sobre</button></div>
+  </div></section>
+  </div>
+  <button type="button" class="visor-flecha ant" id="ant" aria-label="Capítulo anterior"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg></button>
+  <button type="button" class="visor-flecha sig" id="sig" aria-label="Capítulo siguiente"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button>
+  <p class="visor-pista" id="visor-pista" aria-hidden="true">Desliza para pasar de capítulo</p>
 </main>
 
 <button type="button" class="btn-musica" id="btn-musica" aria-label="Pausar la música" hidden>♪</button>
 <audio id="musica" loop preload="none"></audio>
+<audio id="narracion" preload="none"></audio>
 
 <!-- Sello reutilizable -->
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">

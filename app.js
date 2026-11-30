@@ -59,7 +59,7 @@
     }
   }
   petalos($("#sobre .petalos"), 16);
-  petalos($("#historia .petalos"), 12);
+  petalos($("#historia .petalos"), 10);
 
   /* ---------- música opcional ---------- */
   var audio = $("#musica"), btnMusica = $("#btn-musica");
@@ -83,28 +83,137 @@
   $("#descubrir").addEventListener("click", function () {
     sobre.classList.add("fuera");
     document.body.classList.remove("sobre-activo");
-    window.scrollTo(0, 0);
-    $("#historia").focus({ preventScroll: true });
+    Visor.iniciar();
   });
   $("#volver-sobre").addEventListener("click", function () {
+    Visor.detener();
     sobre.classList.remove("fuera", "abierto");
     carta.setAttribute("aria-hidden", "true");
     document.body.classList.add("sobre-activo");
     $("#sello").focus({ preventScroll: true });
   });
 
-  /* ---------- aparición al hacer scroll ---------- */
-  var revelables = $$(".revelar");
-  if ("IntersectionObserver" in window && !reducido) {
-    var io = new IntersectionObserver(function (entradas) {
-      entradas.forEach(function (e) {
-        if (e.isIntersecting) { e.target.classList.add("visible"); io.unobserve(e.target); }
+  /* ---------- VISOR: la historia capítulo por capítulo ---------- */
+  var Visor = (function () {
+    var carrusel = $("#carrusel"), diapos = $$(".diapo", carrusel), n = diapos.length;
+    var barras = [], actual = 0, auto = true, sujetando = false, activo = false;
+    var transcurrido = 0, ultimoT = 0, programatico = 0, tScroll = null;
+    var btnAuto = $("#btn-auto"), ant = $("#ant"), sig = $("#sig"), pista = $("#visor-pista");
+    var narr = $("#narracion");
+    var tiempos = (C.TIEMPOS || []).map(Number);
+    var conNarracion = !!(C.NARRACION && tiempos.length >= n - 1);
+    if (conNarracion) narr.src = C.NARRACION;
+
+    diapos.forEach(function () {
+      var seg = document.createElement("span"); seg.className = "seg";
+      var i = document.createElement("i"); seg.appendChild(i);
+      $("#progreso").appendChild(seg); barras.push(i);
+    });
+
+    // duración de cada capítulo: data-duracion, o calculada según la cantidad de texto
+    var duraciones = diapos.map(function (d) {
+      var fija = parseFloat(d.getAttribute("data-duracion"));
+      if (fija > 0) return fija * 1000;
+      var palabras = (d.textContent || "").trim().split(/\s+/).length;
+      var base = Number(C.SEGUNDOS_POR_CAPITULO) || 0;
+      var seg = base > 0 ? base : Math.min(16, Math.max(8, 4 + palabras * 0.28));
+      return seg * 1000;
+    });
+
+    function pintarBarras(progreso) {
+      barras.forEach(function (b, k) { b.style.width = k < actual ? "100%" : k > actual ? "0%" : Math.round(progreso * 1000) / 10 + "%"; });
+    }
+    function marcar(i) {
+      diapos.forEach(function (d, k) {
+        var es = k === i;
+        d.classList.toggle("activa", es);
+        d.setAttribute("aria-hidden", es ? "false" : "true");
+        if ("inert" in d) d.inert = !es;
       });
-    }, { rootMargin: "0px 0px -8% 0px", threshold: 0.12 });
-    revelables.forEach(function (el) { io.observe(el); });
-  } else {
-    revelables.forEach(function (el) { el.classList.add("visible"); });
-  }
+      $("#visor-titulo").textContent = diapos[i].getAttribute("data-titulo") || "";
+      ant.disabled = i === 0; sig.disabled = i === n - 1;
+      transcurrido = 0; pintarBarras(i === n - 1 ? 1 : 0);
+    }
+    function irA(i, origen) {
+      i = Math.max(0, Math.min(n - 1, i));
+      var cambio = i !== actual;
+      actual = i;
+      diapos[i].scrollTop = 0;
+      programatico = Date.now();
+      carrusel.scrollTo({ left: i * carrusel.clientWidth, behavior: reducido || origen === "inicio" ? "auto" : "smooth" });
+      marcar(i);
+      if (conNarracion && origen !== "audio" && (cambio || origen === "inicio")) {
+        try { narr.currentTime = tiempos[i] || 0; } catch (e) {}
+      }
+      if (origen === "manual") ocultarPista();
+    }
+    function ocultarPista() { pista.classList.add("oculta"); }
+    function ponerAuto(v) {
+      auto = v;
+      btnAuto.setAttribute("aria-pressed", v ? "true" : "false");
+      btnAuto.querySelector(".txt").textContent = v ? "Pausar" : "Reproducir";
+      if (conNarracion) { if (v && actual < n - 1) narr.play().catch(function () {}); else narr.pause(); }
+      ultimoT = performance.now();
+    }
+
+    // bucle de reproducción automática
+    function tic(t) {
+      if (!activo) return;
+      var dt = Math.min(250, t - (ultimoT || t)); ultimoT = t;
+      if (auto && !sujetando && !document.hidden && actual < n - 1) {
+        if (conNarracion) {
+          var ct = narr.currentTime, k = 0;
+          for (var j = 0; j < n; j++) if (tiempos[j] != null && ct >= tiempos[j]) k = j;
+          if (k !== actual && Date.now() - programatico > 900) irA(k, "audio");
+          var ini = tiempos[actual] || 0, fin = tiempos[actual + 1] || (narr.duration || ini + 10);
+          pintarBarras(Math.max(0, Math.min(1, (ct - ini) / Math.max(0.1, fin - ini))));
+        } else {
+          transcurrido += dt;
+          var p = transcurrido / duraciones[actual];
+          if (p >= 1) irA(actual + 1, "auto"); else pintarBarras(p);
+        }
+      }
+      requestAnimationFrame(tic);
+    }
+
+    // desplazamiento manual (deslizar con el dedo o la rueda)
+    carrusel.addEventListener("scroll", function () {
+      clearTimeout(tScroll);
+      tScroll = setTimeout(function () {
+        var i = Math.round(carrusel.scrollLeft / carrusel.clientWidth);
+        if (i !== actual && Date.now() - programatico > 700) irA(i, "manual");
+      }, 120);
+    }, { passive: true });
+    // mantener presionado pausa el avance (como las historias de Instagram)
+    carrusel.addEventListener("pointerdown", function () { sujetando = true; });
+    ["pointerup", "pointercancel", "pointerleave"].forEach(function (ev) { carrusel.addEventListener(ev, function () { sujetando = false; }); });
+    // al leer bajando dentro de un capítulo largo, se reinicia el tiempo de ese capítulo
+    diapos.forEach(function (d) { d.addEventListener("scroll", function () { if (d.scrollTop > 10 && !conNarracion) transcurrido = Math.min(transcurrido, duraciones[actual] * 0.5); }, { passive: true }); });
+
+    ant.addEventListener("click", function () { irA(actual - 1, "manual"); });
+    sig.addEventListener("click", function () { irA(actual + 1, "manual"); });
+    btnAuto.addEventListener("click", function () { ponerAuto(!auto); });
+    document.addEventListener("keydown", function (e) {
+      if (!activo || /INPUT|TEXTAREA|SELECT/.test((e.target || {}).tagName || "")) return;
+      if (e.key === "ArrowRight") { irA(actual + 1, "manual"); e.preventDefault(); }
+      else if (e.key === "ArrowLeft") { irA(actual - 1, "manual"); e.preventDefault(); }
+      else if (e.key === " " && e.target === document.body) { ponerAuto(!auto); e.preventDefault(); }
+    });
+    window.addEventListener("resize", function () { carrusel.scrollTo({ left: actual * carrusel.clientWidth }); });
+    if (conNarracion) narr.addEventListener("ended", function () { irA(n - 1, "audio"); });
+    $("#ver-otra-vez").addEventListener("click", function () { irA(0, "inicio"); ponerAuto(true); });
+
+    return {
+      iniciar: function () {
+        activo = true; irA(0, "inicio"); ponerAuto(true);
+        $("#historia").focus && carrusel.focus({ preventScroll: true });
+        ultimoT = performance.now(); requestAnimationFrame(tic);
+        setTimeout(ocultarPista, 6000);
+      },
+      detener: function () { activo = false; if (conNarracion) narr.pause(); },
+      ir: function (i) { irA(i, "manual"); }
+    };
+  })();
 
   /* ---------- cuenta regresiva ---------- */
   function cuenta() {
