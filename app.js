@@ -131,7 +131,7 @@
       total = acum;
     }
 
-    var actual = 0, auto = true, reproduciendo = false, activo = false, sujetando = false;
+    var actual = 0, auto = true, reproduciendo = false, activo = false, sujetando = false, viendoFoto = false;
     var tiempo = 0, ultimoT = 0, programatico = 0, tScroll = null;
     var btnPlay = $("#btn-play"), btnAuto = $("#btn-auto"), track = $("#track"), fill = $("#fill"), lblTiempo = $("#time");
     var ant = $("#ant"), sig = $("#sig"), puntos = [];
@@ -211,7 +211,7 @@
       var dt = Math.min(250, t - (ultimoT || t)) / 1000; ultimoT = t;
       if (reproduciendo && !document.hidden) {
         if (conNarracion) tiempo = narr.currentTime || 0;
-        else if (!sujetando) tiempo += dt;
+        else if (!sujetando && !viendoFoto) tiempo += dt;
         if (tiempo >= total) { tiempo = total; reproducir(false); if (auto && actual <= iCap7) mostrar(iCap7); }
         pintarTiempo();
         if (auto && actual <= iCap7 && Date.now() - programatico > 900) {
@@ -255,7 +255,38 @@
     sig.addEventListener("click", function () { irManual(actual + 1); });
     $("#ir-confirmar").addEventListener("click", function () { irManual(diapos.indexOf($("#tu-invitacion"))); });
     $("#ver-otra-vez").addEventListener("click", function () { ponerAuto(true); irManual(0); reproducir(true); });
+    // fotos del capítulo 3: tocar para ver la postal en grande (pausa el avance mientras la mira)
+    var fotos = Array.prototype.slice.call(document.querySelectorAll(".polaroid"));
+    var visorFoto = $("#foto-grande"), imgFoto = $("#fg-img"), iFoto = 0, focoAntes = null;
+    function verFoto(k) {
+      iFoto = (k + fotos.length) % fotos.length;
+      imgFoto.src = fotos[iFoto].getAttribute("data-postal");
+      imgFoto.alt = fotos[iFoto].getAttribute("data-lugar");
+    }
+    function abrirFoto(k) {
+      focoAntes = document.activeElement; viendoFoto = true;
+      if (conNarracion && reproduciendo) narr.pause();
+      verFoto(k); visorFoto.hidden = false; $("#fg-cerrar").focus();
+    }
+    function cerrarFoto() {
+      if (visorFoto.hidden) return;
+      visorFoto.hidden = true; viendoFoto = false; ultimoT = performance.now();
+      if (conNarracion && reproduciendo) narr.play().catch(function () {});
+      if (focoAntes && focoAntes.focus) focoAntes.focus();
+    }
+    fotos.forEach(function (f, k) { f.addEventListener("click", function () { abrirFoto(k); }); });
+    $("#fg-cerrar").addEventListener("click", cerrarFoto);
+    $("#fg-ant").addEventListener("click", function () { verFoto(iFoto - 1); });
+    $("#fg-sig").addEventListener("click", function () { verFoto(iFoto + 1); });
+    visorFoto.addEventListener("click", function (e) { if (e.target === visorFoto || e.target === imgFoto) cerrarFoto(); });
+
     document.addEventListener("keydown", function (e) {
+      if (viendoFoto) {
+        if (e.key === "Escape") cerrarFoto();
+        else if (e.key === "ArrowRight") verFoto(iFoto + 1);
+        else if (e.key === "ArrowLeft") verFoto(iFoto - 1);
+        e.preventDefault(); return;
+      }
       if (!activo || /INPUT|TEXTAREA|SELECT/.test((e.target || {}).tagName || "") || e.target === track) return;
       if (e.key === "ArrowRight") { irManual(actual + 1); e.preventDefault(); }
       else if (e.key === "ArrowLeft") { irManual(actual - 1); e.preventDefault(); }

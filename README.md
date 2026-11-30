@@ -12,7 +12,7 @@ Una carta de amor que llega en un sobre rojo con sello dorado. Al abrirla, salud
 | `admin.html` | Panel para crear los enlaces de cada invitado, enviarlos por WhatsApp y ver quién confirmó. |
 | `Code.gs` | Código para Google Sheets (guarda las confirmaciones). |
 | `assets/ilustraciones/` | Ilustraciones de cada capítulo (`portada.jpg`, `cap1.jpg` … `cap6.jpg`, `cierre.jpg`). |
-| `assets/fotos/` | Las 4 fotos tipo polaroid del capítulo 4. |
+| `assets/fotos/` | Las 6 fotos de lugares del capítulo 3 (`nombre.jpg` recortada para la polaroid y `nombre-postal.jpg` completa, que se ve al tocarla). |
 | `assets/og-image.jpg` | Imagen que muestra WhatsApp al compartir el enlace. |
 
 ## 1. Llenar los pendientes en `config.js`

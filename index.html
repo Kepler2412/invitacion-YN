@@ -136,12 +136,15 @@
       <p>Llegaron las maletas, los viajes, los nuevos destinos y las experiencias inolvidables. Descubrimos que cualquier lugar es maravilloso cuando estamos juntos…</p>
       <p class="aparte">y que la memoria del celular nunca alcanza para tantas fotos.</p>
     </div>
-    <div class="polaroids">
-      <figure style="--r: -6deg"><img src="assets/fotos/guatape.jpg" alt="Foto en Guatapé"><figcaption>Guatapé</figcaption></figure>
-      <figure style="--r: 4deg"><img src="assets/fotos/mar.jpg" alt="Foto en la playa"><figcaption>El mar</figcaption></figure>
-      <figure style="--r: -3deg"><img src="assets/fotos/cartagena.jpg" alt="Foto al atardecer en Cartagena"><figcaption>Cartagena</figcaption></figure>
-      <figure style="--r: 6deg"><img src="assets/fotos/jardin.jpg" alt="Foto en Jardín, Antioquia"><figcaption>Jardín</figcaption></figure>
+    <div class="polaroids" aria-label="Algunos de los lugares que hemos visitado">
+      <button type="button" class="polaroid" style="--r: -5deg" data-postal="assets/fotos/chichen-itza-postal.jpg" data-lugar="Chichén Itzá, México" aria-label="Ver foto: Chichén Itzá, México"><img src="assets/fotos/chichen-itza.jpg" alt="" loading="lazy"><span>Chichén Itzá</span></button>
+      <button type="button" class="polaroid" style="--r: 4deg" data-postal="assets/fotos/playa-del-carmen-postal.jpg" data-lugar="Playa del Carmen, México" aria-label="Ver foto: Playa del Carmen, México"><img src="assets/fotos/playa-del-carmen.jpg" alt="" loading="lazy"><span>Playa del Carmen</span></button>
+      <button type="button" class="polaroid" style="--r: -3deg" data-postal="assets/fotos/las-lajas-postal.jpg" data-lugar="Santuario de Las Lajas, Nariño" aria-label="Ver foto: Santuario de Las Lajas, Nariño"><img src="assets/fotos/las-lajas.jpg" alt="" loading="lazy"><span>Las Lajas</span></button>
+      <button type="button" class="polaroid" style="--r: 3deg" data-postal="assets/fotos/catedral-de-sal-postal.jpg" data-lugar="Catedral de Sal, Zipaquirá" aria-label="Ver foto: Catedral de Sal, Zipaquirá"><img src="assets/fotos/catedral-de-sal.jpg" alt="" loading="lazy"><span>Catedral de Sal</span></button>
+      <button type="button" class="polaroid" style="--r: -4deg" data-postal="assets/fotos/santa-marta-postal.jpg" data-lugar="Santa Marta y Gaira, Magdalena" aria-label="Ver foto: Santa Marta y Gaira, Magdalena"><img src="assets/fotos/santa-marta.jpg" alt="" loading="lazy"><span>Santa Marta</span></button>
+      <button type="button" class="polaroid" style="--r: 5deg" data-postal="assets/fotos/hacienda-napoles-postal.jpg" data-lugar="Hacienda Nápoles, Antioquia" aria-label="Ver foto: Hacienda Nápoles, Antioquia"><img src="assets/fotos/hacienda-napoles.jpg" alt="" loading="lazy"><span>Hacienda Nápoles</span></button>
     </div>
+    <p class="polaroids-pista">Toca una foto para verla en grande</p>
   </div></section>
 
   <section class="diapo" data-titulo="Capítulo 4" aria-labelledby="cap4"><div class="diapo-in capitulo derecha">
@@ -271,6 +274,12 @@
 </main>
 
 <button type="button" class="btn-musica" id="btn-musica" aria-label="Pausar la música" hidden>♪</button>
+<div id="foto-grande" class="foto-grande" hidden role="dialog" aria-modal="true" aria-label="Foto del viaje">
+  <img id="fg-img" alt="">
+  <button type="button" id="fg-ant" class="fg-nav fg-ant" aria-label="Foto anterior">‹</button>
+  <button type="button" id="fg-sig" class="fg-nav fg-sig" aria-label="Foto siguiente">›</button>
+  <button type="button" id="fg-cerrar" class="fg-cerrar" aria-label="Cerrar">✕</button>
+</div>
 <audio id="musica" loop preload="none"></audio>
 <audio id="narracion" preload="none"></audio>
 

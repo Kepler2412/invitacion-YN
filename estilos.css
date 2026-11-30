@@ -204,10 +204,17 @@ button:disabled{opacity:.6;cursor:wait}
 .noche .respuesta-si{position:absolute;right:18px;bottom:14px;font-family:var(--vibes);font-size:54px;line-height:1;color:var(--oro-c);text-shadow:0 2px 10px rgba(0,0,0,.7)}
 .respuesta-si i{font-style:normal;font-family:var(--lora);font-size:26px}
 
-.polaroids{display:flex;justify-content:center;gap:6px;margin-top:22px;padding:0 10px}
-.polaroids figure{margin:0;width:80px;background:#fff;padding:5px 5px 16px;box-shadow:0 6px 12px rgba(0,0,0,.35);transform:rotate(var(--r,0))}
-.polaroids img{width:100%;height:72px;object-fit:cover}
-.polaroids figcaption{font-family:var(--kau);font-size:10px;color:var(--cafe);text-align:center;margin-top:3px}
+.polaroids{display:grid;grid-template-columns:repeat(3,1fr);gap:14px 10px;margin:22px 14px 0}
+.polaroid{display:block;width:100%;margin:0;border:0;cursor:zoom-in;background:#fff;padding:5px 5px 4px;box-shadow:0 6px 12px rgba(0,0,0,.35);transform:rotate(var(--r,0));transition:transform .25s ease;font:inherit;-webkit-tap-highlight-color:transparent}
+.polaroid:hover,.polaroid:focus-visible{transform:rotate(0) scale(1.06);outline:2px solid var(--oro);outline-offset:2px}
+.polaroid img{display:block;width:100%;aspect-ratio:4/3;object-fit:cover}
+.polaroid span{display:block;font-family:var(--kau);font-size:11px;line-height:1.2;color:var(--cafe);text-align:center;margin-top:4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.polaroids-pista{text-align:center;font-style:italic;font-size:13px;color:var(--oro-c);opacity:.8;margin:14px 0 0}
+.foto-grande{position:fixed;inset:0;z-index:80;display:flex;align-items:center;justify-content:center;background:rgba(20,4,8,.92);padding:16px;animation:fg-entra .3s ease}
+.foto-grande img{max-width:100%;max-height:78%;box-shadow:0 14px 40px rgba(0,0,0,.6);border-radius:3px}
+.fg-nav,.fg-cerrar{position:absolute;border:1px solid var(--oro);background:rgba(90,15,27,.85);color:var(--oro-c);border-radius:50%;width:44px;height:44px;font-size:26px;line-height:1;cursor:pointer;display:flex;align-items:center;justify-content:center}
+.fg-ant{left:10px;bottom:22%}.fg-sig{right:10px;bottom:22%}.fg-cerrar{top:14px;right:14px;font-size:18px}
+@keyframes fg-entra{from{opacity:0}to{opacity:1}}
 
 /* ===== CAPÍTULO 7 ===== */
 .final{display:flex;flex-direction:column}
@@ -320,20 +327,22 @@ button:disabled{opacity:.6;cursor:wait}
 .rsvp-sin-enlace{margin:0;font-size:14px;font-style:italic;color:#6B4A36}
 
 /* animación al entrar a cada capítulo */
-.js .diapo .rotulo,.js .diapo .vineta,.js .diapo .globo,.js .diapo .habia-una-vez,.js .diapo .pergamino-cinta,.js .diapo .polaroids figure,.js .diapo .fecha-grande,.js .diapo .frase-cierre,.js .diapo .tarjeta-invitado,.js .diapo .btn-confirmar{opacity:0;transition:opacity .8s ease, translate .8s cubic-bezier(.2,.7,.2,1)}
+.js .diapo .rotulo,.js .diapo .vineta,.js .diapo .globo,.js .diapo .habia-una-vez,.js .diapo .pergamino-cinta,.js .diapo .polaroid,.js .diapo .fecha-grande,.js .diapo .frase-cierre,.js .diapo .tarjeta-invitado,.js .diapo .btn-confirmar{opacity:0;transition:opacity .8s ease, translate .8s cubic-bezier(.2,.7,.2,1)}
 .js .diapo .vineta{translate:0 30px}
 .js .diapo .rotulo{translate:-30px 0}
 .js .diapo .globo{translate:0 26px}
-.js .diapo .polaroids figure{translate:0 20px}
-.js .diapo.activa .rotulo,.js .diapo.activa .vineta,.js .diapo.activa .globo,.js .diapo.activa .habia-una-vez,.js .diapo.activa .pergamino-cinta,.js .diapo.activa .polaroids figure,.js .diapo.activa .fecha-grande,.js .diapo.activa .frase-cierre,.js .diapo.activa .tarjeta-invitado,.js .diapo.activa .btn-confirmar{opacity:1;translate:0 0}
+.js .diapo .polaroid{translate:0 20px}
+.js .diapo.activa .rotulo,.js .diapo.activa .vineta,.js .diapo.activa .globo,.js .diapo.activa .habia-una-vez,.js .diapo.activa .pergamino-cinta,.js .diapo.activa .polaroid,.js .diapo.activa .fecha-grande,.js .diapo.activa .frase-cierre,.js .diapo.activa .tarjeta-invitado,.js .diapo.activa .btn-confirmar{opacity:1;translate:0 0}
 .js .diapo.activa .btn-confirmar{transition-delay:.8s}
 .js .diapo.activa .vineta{transition-delay:.15s}
 .js .diapo.activa .globo,.js .diapo.activa .habia-una-vez{transition-delay:.55s}
 .js .diapo.activa .pergamino-cinta{transition-delay:.9s}
-.js .diapo.activa .polaroids figure{transition-delay:1s}
-.js .diapo.activa .polaroids figure:nth-child(2){transition-delay:1.15s}
-.js .diapo.activa .polaroids figure:nth-child(3){transition-delay:1.3s}
-.js .diapo.activa .polaroids figure:nth-child(4){transition-delay:1.45s}
+.js .diapo.activa .polaroid{transition-delay:1s}
+.js .diapo.activa .polaroid:nth-child(2){transition-delay:1.15s}
+.js .diapo.activa .polaroid:nth-child(3){transition-delay:1.3s}
+.js .diapo.activa .polaroid:nth-child(4){transition-delay:1.45s}
+.js .diapo.activa .polaroid:nth-child(5){transition-delay:1.6s}
+.js .diapo.activa .polaroid:nth-child(6){transition-delay:1.75s}
 .js .diapo.activa .fecha-grande{transition-delay:.3s}
 
 /* ===== aparición al hacer scroll ===== */
