@@ -1,0 +1,83 @@
+# Invitación digital · Yeison & Natalia · 13.02.2027
+
+Una carta de amor que llega en un sobre rojo con sello dorado. Al abrirla, saluda al invitado por su nombre, cuenta nuestra historia en 6 capítulos estilo cómic y termina en el **Capítulo 7**: fecha, lugar, vestimenta, regalos y confirmación de asistencia.
+
+## Archivos
+
+| Archivo | Para qué sirve |
+|---|---|
+| `index.html` | La invitación (sobre → carta → historia → capítulo 7). Los textos de la historia se editan aquí. |
+| `config.js` | **Todos los datos editables**: horas, lugares, WhatsApp, Google Sheets, mensaje de envío. |
+| `estilos.css`, `app.js` | Diseño y funcionamiento. |
+| `admin.html` | Panel para crear los enlaces de cada invitado, enviarlos por WhatsApp y ver quién confirmó. |
+| `Code.gs` | Código para Google Sheets (guarda las confirmaciones). |
+| `assets/ilustraciones/` | Ilustraciones de cada capítulo (`portada.jpg`, `cap1.jpg` … `cap7.jpg`). |
+| `assets/fotos/` | Las 4 fotos tipo polaroid del capítulo 4. |
+| `assets/og-image.jpg` | Imagen que muestra WhatsApp al compartir el enlace. |
+
+## 1. Llenar los pendientes en `config.js`
+
+Busca los textos entre corchetes `[ ]`:
+
+- `CEREMONIA_HORA`, `CEREMONIA_LUGAR`
+- `SALON_HORA` (hora de llegada de los invitados)
+- `FECHA_LIMITE` (hasta cuándo pueden confirmar)
+- `WHATSAPP_NOVIOS` (ej. `"573001234567"`)
+- `URL_PUBLICA` cuando ya esté publicada en GitHub Pages
+- Opcional: `MUSICA` con la ruta de una canción (ej. `"assets/audio/cancion.mp3"`); suena al abrir el sobre.
+
+## 2. Publicar en GitHub Pages
+
+```cmd
+cd C:\Projects\invitacion-YN
+git init -b main
+git add -A
+git commit -m "Invitación Yeison & Natalia"
+git remote add origin https://Kepler2412@github.com/Kepler2412/invitacion-YN.git
+git push -u origin main
+```
+
+(Primero crea el repo **público** `invitacion-YN` en github.com, vacío.)
+
+En el repo: **Settings → Pages → Deploy from a branch → `main` / `(root)` → Save**. Queda en:
+
+- Invitación: `https://kepler2412.github.io/invitacion-YN/`
+- Panel: `https://kepler2412.github.io/invitacion-YN/admin.html`
+
+Luego, en `index.html`, cambia `TU-USUARIO` y `TU-REPO` en las líneas `og:image` y `og:url` (vista previa de WhatsApp), y pon la misma dirección en `URL_PUBLICA` de `config.js`.
+
+## 3. Conectar Google Sheets (recomendado)
+
+1. Crea una hoja de cálculo nueva en Google Drive.
+2. **Extensiones → Apps Script**, borra lo que haya y pega todo `Code.gs`.
+3. Cambia `CLAVE_PANEL` por una clave que solo ustedes sepan.
+4. **Implementar → Nueva implementación → Aplicación web**. Ejecutar como: *Yo*. Quién tiene acceso: *Cualquier persona*. Autoriza los permisos.
+5. Copia la URL que termina en `/exec` y pégala en `SHEETS_URL` de `config.js`.
+6. En el panel, escribe la clave y dale **Traer respuestas e invitados**.
+
+La hoja crea sola las pestañas **Respuestas** e **Invitados**. Si no conectan Sheets, al confirmar se abre WhatsApp con el mensaje listo para ustedes (si `WHATSAPP_NOVIOS` está lleno).
+
+## 4. Enviar las invitaciones
+
+En `admin.html`: agrega cada invitado (nombre como va en el sobre, WhatsApp y puestos) y dale **💬 Enviar por WhatsApp**. Cada enlace lleva el nombre y los puestos:
+
+```
+https://kepler2412.github.io/invitacion-YN/?para=Germán%20y%20Evelyn&cupos=2&id=abc123
+```
+
+También puedes cargar una lista desde Excel guardada como CSV (`nombre, telefono, cupos`).
+
+> La lista de invitados se guarda en el navegador donde la crean (y en Google Sheets si está conectado). Usen siempre el mismo navegador o conecten Sheets para que ambos vean lo mismo.
+
+## 5. Cambiar las ilustraciones
+
+Las ilustraciones actuales salen de la imagen que diseñó Natalia (recortadas, por eso se ven algo suaves). Para la versión final, generen cada una por separado, **sin texto**, y reemplacen el archivo con el mismo nombre en `assets/ilustraciones/`. Tamaño sugerido: 1200 px de ancho.
+
+Si cambian la portada, vuelvan a generar `assets/og-image.jpg` (1200 × 630). WhatsApp guarda la vista previa en caché: si no se actualiza, compartan el enlace con `&v=2` al final.
+
+## Probar en el computador
+
+```bash
+python -m http.server 8000
+# abre http://localhost:8000/?para=Prueba&cupos=2
+```

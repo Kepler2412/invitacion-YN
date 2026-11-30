@@ -1,0 +1,56 @@
+/* =========================================================
+   CONFIGURACIÓN DE LA INVITACIÓN — Yeison & Natalia
+   Todo lo que hay que editar está aquí. Los textos entre
+   corchetes [ ] son pendientes por definir.
+   ========================================================= */
+window.CONFIG = {
+  // Novios
+  MONOGRAMA: "Y & N",
+  NOMBRES: "Yeison & Natalia",
+
+  // Fecha (FECHA_ISO se usa para la cuenta regresiva y el calendario)
+  FECHA_ISO: "2027-02-13T00:00:00-05:00",
+  FECHA_CORTA: "13 · 02 · 2027",
+  FECHA_LARGA: "Sábado 13 de febrero de 2027",
+  FECHA_NOTA: "un día antes de San Valentín",
+  CIUDAD: "Copacabana",
+
+  // Ceremonia
+  CEREMONIA_HORA: "[por definir]",
+  CEREMONIA_LUGAR: "[lugar por confirmar]",
+
+  // Celebración (datos del contrato con el salón)
+  SALON_NOMBRE: "Salón Campestre Villa VIP",
+  SALON_DIRECCION: "Vereda El Llano, Copacabana (Antioquia) · vía autopista Medellín – Bogotá",
+  SALON_HORA: "[por definir]",
+  // Si el salón les comparte la ubicación exacta de Google Maps, pongan aquí ese enlace
+  SALON_MAPA: "https://www.google.com/maps/search/?api=1&query=Sal%C3%B3n%20Campestre%20Villa%20VIP%20Copacabana%20Antioquia",
+
+  // Detalles
+  VESTIMENTA: "Elegante, de negro",
+  VESTIMENTA_NOTA: "con un accesorio rojo",
+  REGALOS: "Lluvia de sobres",
+  REGALOS_NOTA: "Tu compañía es el mejor regalo; si quieres darnos algo más, habrá un cofre para sobres.",
+
+  // Confirmación
+  FECHA_LIMITE: "[fecha límite]",
+  CUPOS_POR_DEFECTO: 2,
+  CAPACIDAD_SALON: 60,
+
+  // WhatsApp de los novios, solo números con indicativo. Ej: "573001234567"
+  // Si no hay Google Sheets, el botón de confirmar abre WhatsApp con este número.
+  WHATSAPP_NOVIOS: "",
+
+  // URL de la aplicación web de Google Apps Script (ver README). Déjalo vacío si no la usan.
+  SHEETS_URL: "",
+
+  // Dirección pública de la invitación (GitHub Pages). Ej: "https://kepler2412.github.io/invitacion-YN/"
+  URL_PUBLICA: "",
+
+  // Música de fondo opcional (ej: "assets/audio/cancion.mp3"). Suena al abrir el sobre.
+  MUSICA: "",
+
+  // Mensaje que envía el panel por WhatsApp. {nombre} y {enlace} se reemplazan solos.
+  MENSAJE_WHATSAPP:
+    "Hola {nombre} 💌\n\nTenemos algo muy especial que contarte. Te llegó una carta de amor de nuestra parte:\n\n{enlace}\n\nCon cariño,\nYeison & Natalia ❤️"
+};

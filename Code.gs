@@ -1,0 +1,87 @@
+/**
+ * Backend de confirmaciones — Boda Yeison & Natalia
+ * Pégalo en Extensiones → Apps Script de una Hoja de cálculo de Google
+ * y publícalo como Aplicación web (ver README).
+ *
+ * Crea solas dos pestañas:
+ *   - "Respuestas": cada confirmación que llega desde la invitación
+ *   - "Invitados":  la lista que guardan desde el panel (admin.html)
+ */
+
+// Clave del panel. Cámbiala y usa la misma en el panel de invitados.
+const CLAVE_PANEL = "cambia-esta-clave";
+
+const COL_RESPUESTAS = ["Fecha", "ID", "Invitado", "Nombre", "Respuesta", "Asistentes", "Cupos", "Mensaje"];
+const COL_INVITADOS = ["ID", "Nombre", "Telefono", "Cupos", "Enviado", "Creado"];
+
+function doPost(e) {
+  const lock = LockService.getScriptLock();
+  lock.waitLock(10000);
+  try {
+    const d = JSON.parse((e && e.postData && e.postData.contents) || "{}");
+
+    if (d.accion === "invitados") {
+      if (d.clave !== CLAVE_PANEL) return salida({ ok: false, error: "Clave incorrecta" });
+      const sh = hoja("Invitados", COL_INVITADOS);
+      sh.getRange(2, 1, Math.max(sh.getLastRow() - 1, 1), COL_INVITADOS.length).clearContent();
+      const filas = (d.invitados || []).map(function (i) {
+        return [i.id, i.nombre, i.telefono || "", Number(i.cupos) || 1, i.enviado ? "sí" : "", i.creado || ""].map(limpio);
+      });
+      if (filas.length) sh.getRange(2, 1, filas.length, COL_INVITADOS.length).setValues(filas);
+      return salida({ ok: true });
+    }
+
+    const sh = hoja("Respuestas", COL_RESPUESTAS);
+    sh.appendRow([new Date(), d.id, d.invitado, d.nombre, d.respuesta === "no" ? "no" : "si",
+      Number(d.asistentes) || 0, Number(d.cupos) || 0, d.mensaje].map(limpio));
+    return salida({ ok: true });
+  } finally {
+    lock.releaseLock();
+  }
+}
+
+function doGet(e) {
+  const p = (e && e.parameter) || {};
+  if (p.clave !== CLAVE_PANEL) return salida({ ok: false, error: "Clave incorrecta" });
+  return salida({ ok: true, invitados: leer("Invitados", COL_INVITADOS), respuestas: leer("Respuestas", COL_RESPUESTAS) });
+}
+
+function hoja(nombre, encabezados) {
+  const libro = SpreadsheetApp.getActiveSpreadsheet();
+  let sh = libro.getSheetByName(nombre);
+  if (!sh) {
+    sh = libro.insertSheet(nombre);
+    sh.appendRow(encabezados);
+    sh.setFrozenRows(1);
+    sh.getRange(1, 1, 1, encabezados.length).setFontWeight("bold");
+  }
+  return sh;
+}
+
+function leer(nombre, encabezados) {
+  const sh = hoja(nombre, encabezados);
+  if (sh.getLastRow() < 2) return [];
+  const valores = sh.getRange(2, 1, sh.getLastRow() - 1, encabezados.length).getValues();
+  return valores.map(function (fila) {
+    const o = {};
+    encabezados.forEach(function (h, k) {
+      const v = fila[k];
+      o[h.toLowerCase()] = v instanceof Date ? v.toISOString() : v;
+    });
+    return o;
+  });
+}
+
+// Evita que un texto que empiece por = + - @ se interprete como fórmula
+function limpio(v) {
+  if (v === null || v === undefined) return "";
+  if (typeof v === "string") {
+    v = v.slice(0, 500);
+    if (/^[=+\-@]/.test(v)) v = "'" + v;
+  }
+  return v;
+}
+
+function salida(obj) {
+  return ContentService.createTextOutput(JSON.stringify(obj)).setMimeType(ContentService.MimeType.JSON);
+}

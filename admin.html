@@ -1,0 +1,309 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Panel de invitados · Y &amp; N</title>
+<link rel="icon" href="assets/favicon.png">
+<script src="config.js"></script>
+<style>
+@font-face{font-family:"Great Vibes";src:url(assets/fonts/great-vibes-latin-400-normal.woff2) format("woff2")}
+@font-face{font-family:Lora;src:url(assets/fonts/lora-latin-400-normal.woff2) format("woff2");font-weight:400}
+@font-face{font-family:Lora;src:url(assets/fonts/lora-latin-600-normal.woff2) format("woff2");font-weight:600}
+:root{--vino:#5A0F1B;--rojo:#A3162A;--oro:#D4AF6A;--oro-o:#9C7A3C;--perg:#F4E6C8;--crema:#FFFBF2;--cafe:#3B1F14;--gris:#6B5A50;--verde:#2E7D4F}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0;font-family:Lora,Georgia,serif;background:#F7F0E4;color:var(--cafe)}
+header{background:var(--vino);color:#F0D9A6;padding:18px 20px;display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+header .mono{font-family:"Great Vibes",cursive;font-size:44px;line-height:1}
+header h1{margin:0;font-size:18px;font-weight:600}
+header p{margin:2px 0 0;font-size:13px;opacity:.85}
+main{max-width:980px;margin:0 auto;padding:18px 16px 60px;display:flex;flex-direction:column;gap:18px}
+.tarjeta{background:#fff;border:1px solid #E8D9BF;border-radius:14px;padding:16px;box-shadow:0 4px 14px rgba(60,30,10,.06)}
+h2{margin:0 0 12px;font-size:17px;color:var(--rojo)}
+.resumen{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px}
+.dato{background:var(--crema);border:1px solid #EEDFC4;border-radius:12px;padding:10px 12px}
+.dato b{display:block;font-size:26px;color:var(--vino)}
+.dato span{font-size:12px;color:var(--gris)}
+.aviso{margin:10px 0 0;padding:10px 12px;border-radius:10px;background:#FFF1E6;border:1px solid #F2C9A6;font-size:14px}
+.aviso.ok{background:#EEF7F1;border-color:#BFDCC9}
+form.fila{display:grid;grid-template-columns:2fr 1.4fr .7fr auto;gap:8px;align-items:end}
+@media (max-width:640px){form.fila{grid-template-columns:1fr 1fr}form.fila .ancho{grid-column:1 / -1}}
+label{display:flex;flex-direction:column;gap:4px;font-size:12px;font-weight:600;color:var(--gris)}
+input,select{min-height:44px;border:1px solid #DCC9A8;border-radius:10px;padding:8px 10px;font:inherit;font-size:15px;background:var(--crema);color:var(--cafe)}
+input:focus,select:focus{outline:2px solid var(--rojo);outline-offset:1px}
+button,.btn{min-height:44px;padding:0 14px;border-radius:10px;border:1px solid var(--rojo);background:var(--rojo);color:#fff;font:inherit;font-size:14px;font-weight:600;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;justify-content:center;gap:6px}
+button.sec,.btn.sec{background:#fff;color:var(--rojo)}
+button.wa{background:#1E8E4E;border-color:#1E8E4E}
+button.peligro{background:#fff;color:#8A1C1C;border-color:#E3B7B7}
+button:focus-visible,.btn:focus-visible{outline:2px solid var(--oro-o);outline-offset:2px}
+.herr{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.buscar{flex:1;min-width:180px}
+.lista{display:flex;flex-direction:column;gap:10px;margin-top:12px}
+.inv{display:grid;grid-template-columns:1fr auto;gap:8px 12px;align-items:center;border:1px solid #EEDFC4;border-radius:12px;padding:12px;background:var(--crema)}
+.inv .nom{font-weight:600;font-size:16px}
+.inv .meta{font-size:13px;color:var(--gris);display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center}
+.inv .acciones{grid-column:1 / -1;display:flex;flex-wrap:wrap;gap:6px}
+.inv .acciones button{min-height:40px;font-size:13px}
+.chip{display:inline-block;padding:3px 9px;border-radius:999px;font-size:12px;font-weight:600}
+.chip.pend{background:#F3E8D2;color:#7A5A2A}
+.chip.si{background:#DFF1E6;color:#1F6B3E}
+.chip.no{background:#F6E0E0;color:#8A1C1C}
+.chip.env{background:#E6ECF7;color:#2E4A7A}
+.msg{grid-column:1 / -1;font-size:13px;font-style:italic;color:var(--gris);background:#fff;border-radius:8px;padding:6px 10px}
+.vacio{color:var(--gris);font-size:14px;text-align:center;padding:20px}
+.toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--cafe);color:#fff;padding:10px 16px;border-radius:10px;font-size:14px;z-index:9;box-shadow:0 6px 18px rgba(0,0,0,.25)}
+details summary{cursor:pointer;font-weight:600;color:var(--rojo)}
+.mini{font-size:13px;color:var(--gris);margin:6px 0 0}
+</style>
+</head>
+<body>
+<header>
+  <span class="mono">Y &amp; N</span>
+  <div><h1>Panel de invitados</h1><p>Crea enlaces personalizados, envíalos por WhatsApp y revisa quién confirmó.</p></div>
+</header>
+<main>
+  <section class="tarjeta" aria-labelledby="t-resumen">
+    <h2 id="t-resumen">Resumen</h2>
+    <div class="resumen">
+      <div class="dato"><b id="r-inv">0</b><span>invitaciones</span></div>
+      <div class="dato"><b id="r-cupos">0</b><span>puestos reservados</span></div>
+      <div class="dato"><b id="r-si">0</b><span>personas confirmadas</span></div>
+      <div class="dato"><b id="r-no">0</b><span>no asisten</span></div>
+      <div class="dato"><b id="r-pend">0</b><span>sin responder</span></div>
+    </div>
+    <p class="aviso" id="aviso-capacidad" hidden></p>
+    <p class="aviso" id="aviso-config"></p>
+  </section>
+
+  <section class="tarjeta" aria-labelledby="t-sync">
+    <h2 id="t-sync">Conexión con Google Sheets</h2>
+    <div class="herr">
+      <label class="buscar">Clave del panel (la misma de Code.gs)
+        <input type="password" id="clave" autocomplete="current-password" placeholder="Solo si conectaron Google Sheets">
+      </label>
+      <button type="button" class="sec" id="btn-actualizar">Traer respuestas e invitados</button>
+    </div>
+    <p class="mini" id="estado-sync">Sin conectar: la lista se guarda solo en este navegador.</p>
+  </section>
+
+  <section class="tarjeta" aria-labelledby="t-nuevo">
+    <h2 id="t-nuevo">Agregar invitación</h2>
+    <form class="fila" id="form-nuevo">
+      <label class="ancho">Nombre como aparece en el sobre
+        <input id="n-nombre" required maxlength="80" placeholder="Ej: Germán, Evelyn y Martín">
+      </label>
+      <label>WhatsApp
+        <input id="n-tel" inputmode="tel" maxlength="20" placeholder="300 123 4567">
+      </label>
+      <label>Puestos
+        <select id="n-cupos"></select>
+      </label>
+      <button type="submit">Agregar</button>
+    </form>
+    <details style="margin-top:12px">
+      <summary>Cargar muchos invitados desde Excel (CSV)</summary>
+      <p class="mini">Guarda tu Excel como CSV con las columnas: <b>nombre, telefono, cupos</b> (en ese orden, con o sin encabezado).</p>
+      <input type="file" id="csv" accept=".csv,text/csv">
+    </details>
+  </section>
+
+  <section class="tarjeta" aria-labelledby="t-lista">
+    <h2 id="t-lista">Invitaciones</h2>
+    <div class="herr">
+      <label class="buscar">Buscar<input id="buscar" type="search" placeholder="Nombre…"></label>
+      <label>Mostrar
+        <select id="filtro"><option value="todos">Todos</option><option value="pend">Sin responder</option><option value="si">Confirmados</option><option value="no">No asisten</option><option value="sinenviar">Sin enviar</option></select>
+      </label>
+      <button type="button" class="sec" id="btn-exportar">Descargar CSV</button>
+    </div>
+    <div class="lista" id="lista"></div>
+  </section>
+</main>
+<div class="toast" id="toast" role="status" hidden></div>
+
+<script>
+(function () {
+  "use strict";
+  var C = window.CONFIG || {};
+  var $ = function (s) { return document.querySelector(s); };
+  var CLAVE_LS = "invitados-yn", CLAVE_PASS = "panel-yn-clave";
+  var invitados = [], respuestas = {};
+
+  try { invitados = JSON.parse(localStorage.getItem(CLAVE_LS) || "[]"); } catch (e) { invitados = []; }
+  try { respuestas = JSON.parse(localStorage.getItem(CLAVE_LS + "-resp") || "{}"); } catch (e) { respuestas = {}; }
+  $("#clave").value = localStorage.getItem(CLAVE_PASS) || "";
+  for (var i = 1; i <= 10; i++) { var o = document.createElement("option"); o.value = i; o.textContent = i; if (i === (C.CUPOS_POR_DEFECTO || 2)) o.selected = true; $("#n-cupos").appendChild(o); }
+
+  function base() {
+    var u = C.URL_PUBLICA || location.href.replace(/admin\.html.*$/, "").replace(/[?#].*$/, "");
+    return u.replace(/index\.html$/, "");
+  }
+  function enlace(inv) {
+    return base() + "?para=" + encodeURIComponent(inv.nombre) + "&cupos=" + inv.cupos + "&id=" + encodeURIComponent(inv.id);
+  }
+  function telefono(t) {
+    var n = String(t || "").replace(/\D/g, "");
+    if (n.length === 10 && n.charAt(0) === "3") n = "57" + n;
+    return n;
+  }
+  function nuevoId() { return Math.random().toString(36).slice(2, 8) + Date.now().toString(36).slice(-3); }
+  function toast(t) { var el = $("#toast"); el.textContent = t; el.hidden = false; clearTimeout(toast.t); toast.t = setTimeout(function () { el.hidden = true; }, 2400); }
+
+  function guardar(sync) {
+    localStorage.setItem(CLAVE_LS, JSON.stringify(invitados));
+    if (sync !== false && C.SHEETS_URL && $("#clave").value) {
+      fetch(C.SHEETS_URL, { method: "POST", mode: "no-cors", headers: { "Content-Type": "text/plain;charset=utf-8" },
+        body: JSON.stringify({ accion: "invitados", clave: $("#clave").value, invitados: invitados }) }).catch(function () { toast("No se pudo guardar en Google Sheets"); });
+    }
+    pintar();
+  }
+
+  function estado(inv) {
+    var r = respuestas[inv.id];
+    if (!r) return "pend";
+    return r.respuesta === "no" ? "no" : "si";
+  }
+
+  function pintar() {
+    var q = $("#buscar").value.trim().toLowerCase(), f = $("#filtro").value;
+    var lista = $("#lista"); lista.textContent = "";
+    var tot = { inv: invitados.length, cupos: 0, si: 0, no: 0, pend: 0 };
+    invitados.forEach(function (inv) {
+      tot.cupos += Number(inv.cupos) || 0;
+      var e = estado(inv);
+      if (e === "si") tot.si += Number(respuestas[inv.id].asistentes) || 0;
+      else if (e === "no") tot.no += 1; else tot.pend += 1;
+    });
+    $("#r-inv").textContent = tot.inv; $("#r-cupos").textContent = tot.cupos; $("#r-si").textContent = tot.si; $("#r-no").textContent = tot.no; $("#r-pend").textContent = tot.pend;
+    var cap = C.CAPACIDAD_SALON || 0, av = $("#aviso-capacidad");
+    if (cap && tot.cupos > cap) { av.hidden = false; av.textContent = "Ojo: hay " + tot.cupos + " puestos reservados y el salón está contratado para " + cap + " invitados."; } else { av.hidden = true; }
+
+    var vis = invitados.filter(function (inv) {
+      var e = estado(inv);
+      if (q && inv.nombre.toLowerCase().indexOf(q) < 0) return false;
+      if (f === "sinenviar") return !inv.enviado;
+      return f === "todos" || f === e;
+    });
+    if (!vis.length) { var v = document.createElement("p"); v.className = "vacio"; v.textContent = invitados.length ? "No hay invitaciones con ese filtro." : "Aún no hay invitados. Agrega el primero arriba."; lista.appendChild(v); return; }
+
+    vis.forEach(function (inv) {
+      var e = estado(inv), r = respuestas[inv.id];
+      var card = document.createElement("div"); card.className = "inv";
+      var izq = document.createElement("div");
+      var nom = document.createElement("div"); nom.className = "nom"; nom.textContent = inv.nombre; izq.appendChild(nom);
+      var meta = document.createElement("div"); meta.className = "meta";
+      function chip(cls, t) { var s = document.createElement("span"); s.className = "chip " + cls; s.textContent = t; meta.appendChild(s); }
+      if (e === "si") chip("si", "Confirmó " + r.asistentes + (r.asistentes == 1 ? " persona" : " personas"));
+      else if (e === "no") chip("no", "No asiste"); else chip("pend", "Sin responder");
+      if (inv.enviado) chip("env", "Enviada");
+      var t = document.createElement("span"); t.textContent = inv.cupos + (inv.cupos == 1 ? " puesto" : " puestos") + (inv.telefono ? " · " + inv.telefono : ""); meta.appendChild(t);
+      izq.appendChild(meta); card.appendChild(izq);
+      card.appendChild(document.createElement("span"));
+      if (r && r.mensaje) { var m = document.createElement("div"); m.className = "msg"; m.textContent = "“" + r.mensaje + "” — " + r.nombre; card.appendChild(m); }
+
+      var acc = document.createElement("div"); acc.className = "acciones";
+      function boton(txt, cls, fn) { var b = document.createElement("button"); b.type = "button"; b.textContent = txt; if (cls) b.className = cls; b.addEventListener("click", fn); acc.appendChild(b); }
+      boton("💬 Enviar por WhatsApp", "wa", function () {
+        var msg = (C.MENSAJE_WHATSAPP || "{enlace}").replace(/\{nombre\}/g, inv.nombre).replace(/\{enlace\}/g, enlace(inv));
+        var tel = telefono(inv.telefono);
+        window.open("https://wa.me/" + tel + "?text=" + encodeURIComponent(msg), "_blank", "noopener");
+        inv.enviado = true; guardar();
+      });
+      boton("Copiar enlace", "sec", function () {
+        var u = enlace(inv);
+        (navigator.clipboard ? navigator.clipboard.writeText(u) : Promise.reject()).then(function () { toast("Enlace copiado"); }, function () { window.prompt("Copia el enlace:", u); });
+      });
+      boton("Ver", "sec", function () { window.open(enlace(inv), "_blank", "noopener"); });
+      boton("Eliminar", "peligro", function () {
+        if (confirm("¿Eliminar la invitación de " + inv.nombre + "?")) { invitados = invitados.filter(function (x) { return x.id !== inv.id; }); guardar(); }
+      });
+      card.appendChild(acc);
+      lista.appendChild(card);
+    });
+  }
+
+  $("#form-nuevo").addEventListener("submit", function (ev) {
+    ev.preventDefault();
+    var nombre = $("#n-nombre").value.trim(); if (!nombre) return;
+    invitados.unshift({ id: nuevoId(), nombre: nombre, telefono: $("#n-tel").value.trim(), cupos: Number($("#n-cupos").value), enviado: false, creado: new Date().toISOString() });
+    $("#n-nombre").value = ""; $("#n-tel").value = ""; $("#n-nombre").focus();
+    guardar(); toast("Invitación agregada");
+  });
+  $("#buscar").addEventListener("input", pintar);
+  $("#filtro").addEventListener("change", pintar);
+  $("#clave").addEventListener("change", function () { localStorage.setItem(CLAVE_PASS, $("#clave").value); });
+
+  // CSV
+  function partirCSV(linea) {
+    var out = [], cur = "", dentro = false;
+    for (var k = 0; k < linea.length; k++) {
+      var ch = linea[k];
+      if (ch === '"') { if (dentro && linea[k + 1] === '"') { cur += '"'; k++; } else dentro = !dentro; }
+      else if ((ch === "," || ch === ";") && !dentro) { out.push(cur); cur = ""; }
+      else cur += ch;
+    }
+    out.push(cur); return out.map(function (s) { return s.trim(); });
+  }
+  $("#csv").addEventListener("change", function () {
+    var f = this.files[0]; if (!f) return;
+    var lector = new FileReader();
+    lector.onload = function () {
+      var n = 0;
+      String(lector.result).split(/\r?\n/).forEach(function (l, idx) {
+        if (!l.trim()) return;
+        var c = partirCSV(l);
+        if (idx === 0 && /nombre/i.test(c[0])) return;
+        if (!c[0]) return;
+        var cup = parseInt(c[2], 10); if (!(cup >= 1 && cup <= 20)) cup = C.CUPOS_POR_DEFECTO || 2;
+        invitados.push({ id: nuevoId(), nombre: c[0].slice(0, 80), telefono: (c[1] || "").slice(0, 20), cupos: cup, enviado: false, creado: new Date().toISOString() });
+        n++;
+      });
+      guardar(); toast(n + " invitados cargados");
+    };
+    lector.readAsText(f, "utf-8");
+    this.value = "";
+  });
+  $("#btn-exportar").addEventListener("click", function () {
+    function c(v) { v = String(v == null ? "" : v); return /[",;\n]/.test(v) ? '"' + v.replace(/"/g, '""') + '"' : v; }
+    var filas = [["nombre", "telefono", "cupos", "estado", "asistentes", "mensaje", "enlace"]];
+    invitados.forEach(function (inv) { var r = respuestas[inv.id] || {}; var e = estado(inv); filas.push([inv.nombre, inv.telefono, inv.cupos, e === "si" ? "confirmó" : e === "no" ? "no asiste" : "sin responder", r.asistentes || "", r.mensaje || "", enlace(inv)]); });
+    var blob = new Blob(["﻿" + filas.map(function (f) { return f.map(c).join(","); }).join("\n")], { type: "text/csv;charset=utf-8" });
+    var a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = "invitados-boda-YN.csv"; a.click();
+  });
+
+  // Google Sheets
+  function traer() {
+    if (!C.SHEETS_URL) { toast("Primero pon SHEETS_URL en config.js"); return; }
+    var clave = $("#clave").value; if (!clave) { toast("Escribe la clave del panel"); $("#clave").focus(); return; }
+    localStorage.setItem(CLAVE_PASS, clave);
+    $("#estado-sync").textContent = "Consultando Google Sheets…";
+    fetch(C.SHEETS_URL + "?clave=" + encodeURIComponent(clave)).then(function (r) { return r.json(); }).then(function (d) {
+      if (!d.ok) { $("#estado-sync").textContent = d.error || "No se pudo leer la hoja."; return; }
+      if (d.invitados && d.invitados.length) {
+        invitados = d.invitados.map(function (x) { return { id: String(x.id), nombre: String(x.nombre), telefono: String(x.telefono || ""), cupos: Number(x.cupos) || 1, enviado: !!x.enviado, creado: x.creado || "" }; });
+      }
+      respuestas = {};
+      (d.respuestas || []).forEach(function (r) { var k = String(r.id || r.invitado || r.nombre); respuestas[k] = { respuesta: r.respuesta, asistentes: r.asistentes, nombre: r.nombre, mensaje: r.mensaje, fecha: r.fecha }; });
+      localStorage.setItem(CLAVE_LS + "-resp", JSON.stringify(respuestas));
+      guardar(false);
+      $("#estado-sync").textContent = "Actualizado: " + new Date().toLocaleString("es-CO") + " · " + (d.respuestas || []).length + " respuestas.";
+    }).catch(function () { $("#estado-sync").textContent = "No se pudo conectar con Google Sheets. Revisa SHEETS_URL y que la aplicación web esté publicada para 'Cualquier persona'."; });
+  }
+  $("#btn-actualizar").addEventListener("click", traer);
+
+  // Estado de la configuración
+  var faltan = [];
+  if (!C.URL_PUBLICA) faltan.push("URL_PUBLICA (los enlaces usarán la dirección de esta página)");
+  if (!C.SHEETS_URL) faltan.push("SHEETS_URL (las confirmaciones no se guardarán en Google Sheets)");
+  if (!C.WHATSAPP_NOVIOS) faltan.push("WHATSAPP_NOVIOS");
+  var ac = $("#aviso-config");
+  if (faltan.length) { ac.textContent = "Pendiente en config.js: " + faltan.join(" · ") + "."; } else { ac.textContent = "Configuración completa."; ac.classList.add("ok"); }
+
+  pintar();
+  if (C.SHEETS_URL && $("#clave").value) traer();
+})();
+</script>
+</body>
+</html>
