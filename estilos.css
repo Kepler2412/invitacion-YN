@@ -240,6 +240,8 @@ button:disabled{opacity:.6;cursor:wait}
 
 .te-esperamos{align-self:center;margin-top:32px;padding:8px 26px;border-radius:10px;transform:rotate(-2deg);box-shadow:0 8px 18px rgba(0,0,0,.35);font-family:var(--kau);font-size:26px;color:var(--rojo-o);
   background-color:var(--perg);background-image:radial-gradient(ellipse at 50% 50%, rgba(255,250,238,.9) 0%, rgba(244,230,200,0) 65%)}
+.frase-cierre{margin:18px 30px 0;text-align:center;font-family:var(--lora);font-style:italic;font-size:17px;line-height:1.55;color:var(--crema)}
+.frase-cierre strong{font-family:var(--kau);font-style:normal;font-weight:400;font-size:20px;color:var(--oro-c)}
 .frase-final{font-style:italic;font-size:15px;line-height:1.6;color:var(--rosa);text-align:center;padding:26px 36px 0;margin:0}
 .acciones-final{display:flex;flex-wrap:wrap;justify-content:center;gap:4px 12px;margin-top:12px}
 
@@ -255,8 +257,9 @@ button:disabled{opacity:.6;cursor:wait}
 .carrusel::-webkit-scrollbar{display:none}
 .diapo{flex:0 0 100%;width:100%;height:100%;overflow-y:auto;overflow-x:hidden;scroll-snap-align:start;scroll-snap-stop:always;padding:58px 0 150px;display:flex;flex-direction:column;scrollbar-width:thin;scrollbar-color:rgba(212,175,106,.5) transparent}
 .diapo-in{margin-block:auto;width:100%}
-.vineta{height:min(var(--alto,260px),40vh)}
-.vineta-portada{height:auto;max-height:38vh;margin-top:0}
+.vineta{height:auto;aspect-ratio:16/9}
+.vineta img{height:100%}
+.vineta-portada{margin-top:0}
 .vineta-portada img{object-position:50% 25%}
 
 .visor-barra{position:absolute;left:0;right:0;top:0;z-index:8;padding:20px 24px 16px;text-align:center;background:linear-gradient(180deg,rgba(54,8,16,.92) 0%,rgba(54,8,16,.7) 60%,rgba(54,8,16,0) 100%)}
@@ -310,12 +313,12 @@ button:disabled{opacity:.6;cursor:wait}
 .rsvp-sin-enlace{margin:0;font-size:14px;font-style:italic;color:#6B4A36}
 
 /* animación al entrar a cada capítulo */
-.js .diapo .rotulo,.js .diapo .vineta,.js .diapo .globo,.js .diapo .habia-una-vez,.js .diapo .pergamino-cinta,.js .diapo .polaroids figure,.js .diapo .fecha-grande,.js .diapo .tarjeta-invitado,.js .diapo .btn-confirmar{opacity:0;transition:opacity .8s ease, translate .8s cubic-bezier(.2,.7,.2,1)}
+.js .diapo .rotulo,.js .diapo .vineta,.js .diapo .globo,.js .diapo .habia-una-vez,.js .diapo .pergamino-cinta,.js .diapo .polaroids figure,.js .diapo .fecha-grande,.js .diapo .frase-cierre,.js .diapo .tarjeta-invitado,.js .diapo .btn-confirmar{opacity:0;transition:opacity .8s ease, translate .8s cubic-bezier(.2,.7,.2,1)}
 .js .diapo .vineta{translate:0 30px}
 .js .diapo .rotulo{translate:-30px 0}
 .js .diapo .globo{translate:0 26px}
 .js .diapo .polaroids figure{translate:0 20px}
-.js .diapo.activa .rotulo,.js .diapo.activa .vineta,.js .diapo.activa .globo,.js .diapo.activa .habia-una-vez,.js .diapo.activa .pergamino-cinta,.js .diapo.activa .polaroids figure,.js .diapo.activa .fecha-grande,.js .diapo.activa .tarjeta-invitado,.js .diapo.activa .btn-confirmar{opacity:1;translate:0 0}
+.js .diapo.activa .rotulo,.js .diapo.activa .vineta,.js .diapo.activa .globo,.js .diapo.activa .habia-una-vez,.js .diapo.activa .pergamino-cinta,.js .diapo.activa .polaroids figure,.js .diapo.activa .fecha-grande,.js .diapo.activa .frase-cierre,.js .diapo.activa .tarjeta-invitado,.js .diapo.activa .btn-confirmar{opacity:1;translate:0 0}
 .js .diapo.activa .btn-confirmar{transition-delay:.8s}
 .js .diapo.activa .vineta{transition-delay:.15s}
 .js .diapo.activa .globo,.js .diapo.activa .habia-una-vez{transition-delay:.55s}

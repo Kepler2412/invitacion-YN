@@ -105,7 +105,7 @@
      ========================================================= */
   var Visor = (function () {
     var carrusel = $("#carrusel"), diapos = $$(".diapo", carrusel), n = diapos.length;
-    var iCap7 = diapos.indexOf($("#capitulo7"));           // fin de la línea de tiempo
+    var iCap7 = diapos.indexOf($("#cierre"));               // fin de la línea de tiempo (cierre)
     var narr = $("#narracion");
     var tiempos = (C.TIEMPOS || []).map(Number);
     var conNarracion = !!(C.NARRACION && tiempos.length >= iCap7 + 1);
@@ -170,7 +170,7 @@
       programatico = Date.now();
       carrusel.scrollTo({ left: i * carrusel.clientWidth, behavior: reducido ? "auto" : "smooth" });
       marcar(i);
-      // en el Capítulo 7, bajar suave hasta el botón "Confirmar asistencia"
+      // en el cierre, bajar suave hasta el botón "Confirmar asistencia"
       clearTimeout(mostrar.t);
       if (i === iCap7) mostrar.t = setTimeout(function () {
         if (actual === iCap7) diapos[iCap7].scrollTo({ top: diapos[iCap7].scrollHeight, behavior: reducido ? "auto" : "smooth" });
@@ -312,7 +312,7 @@
     campos.hidden = true; hecho.hidden = false;
     $("#rsvp-gracias").textContent = r.respuesta === "si" ? "¡Gracias, " + r.nombre + "!" : "Te vamos a extrañar";
     $("#rsvp-detalle").textContent = r.respuesta === "si"
-      ? "Ya son parte del capítulo 7. Confirmaron " + txtPersonas(Number(r.asistentes)) + "."
+      ? "Ya son parte de nuestra historia. Confirmaron " + txtPersonas(Number(r.asistentes)) + "."
       : "Gracias por avisarnos con cariño.";
     var w = $("#rsvp-whatsapp");
     if (C.WHATSAPP_NOVIOS) { w.href = mensajeWhatsApp(r); w.hidden = false; } else { w.hidden = true; }

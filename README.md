@@ -1,17 +1,17 @@
 # Invitación digital · Yeison & Natalia · 13.02.2027
 
-Una carta de amor que llega en un sobre rojo con sello dorado. Al abrirla, saluda al invitado por su nombre, cuenta nuestra historia en 6 capítulos estilo cómic y termina en el **Capítulo 7**: fecha, lugar, vestimenta, regalos y confirmación de asistencia.
+Una carta de amor que llega en un sobre rojo con sello dorado. Al abrirla, saluda al invitado por su nombre, cuenta nuestra historia («Nuestra aventura favorita») en 6 capítulos estilo cómic, cierra con la fecha y el botón **Confirmar asistencia**, y termina en **Tu invitación**: lugar, vestimenta, regalos y confirmación.
 
 ## Archivos
 
 | Archivo | Para qué sirve |
 |---|---|
-| `index.html` | La invitación (sobre → carta → historia → capítulo 7). Los textos de la historia se editan aquí. |
+| `index.html` | La invitación (sobre → carta → historia → cierre → tu invitación). Los textos de la historia se editan aquí. |
 | `config.js` | **Todos los datos editables**: horas, lugares, WhatsApp, Google Sheets, mensaje de envío. |
 | `estilos.css`, `app.js` | Diseño y funcionamiento. |
 | `admin.html` | Panel para crear los enlaces de cada invitado, enviarlos por WhatsApp y ver quién confirmó. |
 | `Code.gs` | Código para Google Sheets (guarda las confirmaciones). |
-| `assets/ilustraciones/` | Ilustraciones de cada capítulo (`portada.jpg`, `cap1.jpg` … `cap7.jpg`). |
+| `assets/ilustraciones/` | Ilustraciones de cada capítulo (`portada.jpg`, `cap1.jpg` … `cap6.jpg`, `cierre.jpg`). |
 | `assets/fotos/` | Las 4 fotos tipo polaroid del capítulo 4. |
 | `assets/og-image.jpg` | Imagen que muestra WhatsApp al compartir el enlace. |
 
@@ -79,11 +79,11 @@ Después de la carta, la historia se ve **capítulo por capítulo** y se reprodu
 - **AUTO apagado**: el invitado pasa los capítulos a su ritmo.
 - Mantener el dedo presionado sobre la pantalla pausa el avance mientras se lee.
 
-Al llegar al **Capítulo 7** la reproducción se detiene y baja hasta el botón **Confirmar asistencia**, que lleva a **Tu invitación**: el nombre y los puestos (tomados del enlace, no se pueden cambiar), ceremonia, celebración, vestimenta, regalos y los botones para confirmar. Si alguien abre la página sin enlace personal, no puede confirmar: se le pide usar el enlace que le enviaron.
+Al llegar al **cierre** la reproducción se detiene y baja hasta el botón **Confirmar asistencia**, que lleva a **Tu invitación**: el nombre y los puestos (tomados del enlace, no se pueden cambiar), ceremonia, celebración, vestimenta, regalos y los botones para confirmar. Si alguien abre la página sin enlace personal, no puede confirmar: se le pide usar el enlace que le enviaron.
 
 En `config.js`:
 - `SEGUNDOS_POR_CAPITULO`: tiempo fijo por capítulo (con `0` se calcula según el texto, entre 8 y 16 s).
-- `NARRACION` y `TIEMPOS`: si graban la historia con sus voces, pongan el mp3 en `assets/audio/` y en `TIEMPOS` el segundo en que empieza cada pantalla (8 valores: Había una vez, Cap 1 … Cap 7). El reproductor seguirá el audio.
+- `NARRACION` y `TIEMPOS`: si graban la historia con sus voces, pongan el mp3 en `assets/audio/` y en `TIEMPOS` el segundo en que empieza cada pantalla (8 valores: Había una vez, Cap 1 … Cap 6, Cierre). El reproductor seguirá el audio.
 
 ## 6. Cambiar las ilustraciones
 

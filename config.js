@@ -57,7 +57,7 @@ window.CONFIG = {
 
   // Narración opcional con sus voces (ej: "assets/audio/narracion.mp3").
   // Si la usan, TIEMPOS dice en qué segundo del audio empieza cada pantalla:
-  // [Había una vez, Cap 1, Cap 2, Cap 3, Cap 4, Cap 5, Cap 6, Cap 7]
+  // [Había una vez, Cap 1, Cap 2, Cap 3, Cap 4, Cap 5, Cap 6, Cierre]
   // Ej: [0, 14, 27, 41, 58, 72, 88, 101]. Las pantallas pasan solas siguiendo el audio.
   NARRACION: "",
   TIEMPOS: [],
