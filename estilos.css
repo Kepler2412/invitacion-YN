@@ -176,7 +176,7 @@ button:disabled{opacity:.6;cursor:wait}
 .titulo-kaushan{font-family:var(--kau);font-size:22px;line-height:1.2;color:var(--rojo-o);margin-top:4px}
 
 .capitulo{display:flex;flex-direction:column}
-.rotulo{position:relative;z-index:3;align-self:flex-start;margin:0 0 -18px 12px;max-width:240px;padding:7px 14px 8px;border-radius:6px 14px 8px 12px;box-shadow:0 4px 10px rgba(0,0,0,.35);transform:rotate(-2deg);display:flex;flex-direction:column;line-height:1.1}
+.rotulo{position:relative;z-index:3;align-self:flex-start;margin:0 0 -4px 12px;max-width:240px;padding:7px 14px 8px;border-radius:6px 14px 8px 12px;box-shadow:0 4px 10px rgba(0,0,0,.35);transform:rotate(-2deg);display:flex;flex-direction:column;line-height:1.1}
 .capitulo.derecha .rotulo{transform:rotate(2deg)}
 .rotulo span{font-family:var(--kau);font-size:16px}
 .rotulo strong{font-family:var(--kau);font-weight:400;font-size:18px;color:var(--rojo-o)}
@@ -198,7 +198,7 @@ button:disabled{opacity:.6;cursor:wait}
 .corazon-dibujo{position:absolute;right:14px;top:12px;width:30px;height:28px}
 .corazon-dibujo::before{content:"♡";color:var(--rojo-o);font-size:32px;line-height:1}
 
-.sello-anios{position:absolute;right:12px;bottom:10px;display:flex;flex-direction:column;align-items:center;font-family:var(--vibes);font-size:46px;line-height:.9;color:#fff;text-shadow:0 2px 8px rgba(0,0,0,.6)}
+.sello-anios{position:absolute;left:14px;bottom:40px;display:flex;flex-direction:column;align-items:center;font-family:var(--vibes);font-size:46px;line-height:.9;color:#fff;text-shadow:0 2px 8px rgba(0,0,0,.6)}
 .sello-anios i{font-style:normal;font-family:var(--lora);font-size:20px}
 .noche .pregunta{position:absolute;left:0;right:0;top:44px;padding:0 24px;text-align:center;font-family:var(--vibes);font-size:30px;line-height:1.1;color:#fff;text-shadow:0 2px 10px rgba(0,0,0,.85)}
 .noche .respuesta-si{position:absolute;right:18px;bottom:14px;font-family:var(--vibes);font-size:54px;line-height:1;color:var(--oro-c);text-shadow:0 2px 10px rgba(0,0,0,.7)}
@@ -272,7 +272,7 @@ button:disabled{opacity:.6;cursor:wait}
 .carrusel::-webkit-scrollbar{display:none}
 .diapo{flex:0 0 100%;width:100%;height:100%;overflow-y:auto;overflow-x:hidden;scroll-snap-align:start;scroll-snap-stop:always;padding:58px 0 150px;display:flex;flex-direction:column;scrollbar-width:thin;scrollbar-color:rgba(212,175,106,.5) transparent}
 .diapo-in{margin-block:auto;width:100%}
-.vineta{height:auto;aspect-ratio:16/9}
+.vineta{height:auto;aspect-ratio:var(--ar,16/9)}
 .vineta img{height:100%}
 .vineta-portada{margin-top:0}
 .vineta-portada img{object-position:50% 25%}
