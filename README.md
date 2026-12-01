@@ -85,7 +85,7 @@ Al llegar al **cierre** la reproducción se detiene y baja hasta el botón **Con
 
 En `config.js`:
 - `SEGUNDOS_POR_CAPITULO`: tiempo fijo por capítulo (con `0` se calcula según el texto, entre 8 y 16 s).
-- `NARRACION` y `TIEMPOS`: si graban la historia con sus voces, pongan el mp3 en `assets/audio/` y en `TIEMPOS` el segundo en que empieza cada pantalla (8 valores: Había una vez, Cap 1 … Cap 6, Cierre). El reproductor seguirá el audio.
+- `NARRACION` y `TIEMPOS`: la historia narrada con sus voces (`assets/audio/narracion.mp3`) y el segundo en que empieza cada pantalla (8 valores: Había una vez, Cap 1 … Cap 6, Cierre). El reproductor sigue el audio. `NARRACION_VOLUMEN` (80) es el volumen de las voces y `MUSICA_VOLUMEN_CON_VOZ` (20) el de la canción mientras hablan. Con la invitación en inglés la historia avanza sola, sin voces.
 
 ## 6. Cambiar las ilustraciones
 

@@ -113,13 +113,17 @@
      Se aplica con Web Audio porque en iPhone el volumen normal del
      reproductor no se puede cambiar desde la página. */
   var musica = $("#musica"), btnMusica = $("#btn-musica");
-  var volumen = (function () {
-    var v = Number(C.MUSICA_VOLUMEN);
-    if (!isFinite(v)) v = 60;
-    if (v > 1) v = v / 100;                    // acepta 60 o 0.6
+  function nivel(v, def) {                    // acepta 60 o 0.6
+    v = Number(v);
+    if (v === "" || !isFinite(v)) v = def;
+    if (v > 1) v = v / 100;
     return Math.max(0, Math.min(1, v));
-  })();
-  var ganancia = null, ctxAudio = null;
+  }
+  var volumen = nivel(C.MUSICA_VOLUMEN, 60);
+  var volumenConVoz = nivel(C.MUSICA_VOLUMEN_CON_VOZ, 20);
+  var volumenVoz = nivel(C.NARRACION_VOLUMEN, 80);
+  var objetivoMusica = volumen;
+  var ganancia = null, ctxAudio = null, gananciaVoz = null;
   function etiquetaMusica() { btnMusica.setAttribute("aria-label", musica.paused ? t("Reproducir la música", "Play the music") : t("Pausar la música", "Pause the music")); }
   function prepararVolumen() {                 // se llama dentro de un toque del usuario
     if (ganancia || ctxAudio === false) return;
@@ -133,16 +137,37 @@
       musica.volume = 1;
     } catch (e) { ctxAudio = false; ganancia = null; musica.volume = volumen; }
   }
-  function sonarMusica() {
-    prepararVolumen();
-    if (ctxAudio && ctxAudio.state === "suspended") ctxAudio.resume();
-    if (ganancia) {                            // entrada suave hasta el volumen elegido
+  function rampaMusica(seg) {                 // lleva la música suave hasta objetivoMusica
+    if (ganancia) {
       var ahora = ctxAudio.currentTime;
       ganancia.gain.cancelScheduledValues(ahora);
       ganancia.gain.setValueAtTime(ganancia.gain.value, ahora);
-      ganancia.gain.linearRampToValueAtTime(volumen, ahora + 2.5);
-    }
+      ganancia.gain.linearRampToValueAtTime(objetivoMusica, ahora + seg);
+    } else if (ctxAudio === false) musica.volume = objetivoMusica;
+  }
+  function sonarMusica() {
+    prepararVolumen();
+    if (ctxAudio && ctxAudio.state === "suspended") ctxAudio.resume();
+    rampaMusica(2.5);                          // entrada suave hasta el volumen elegido
     musica.play().catch(function () {});
+  }
+  // mientras hablan en la narración la música baja, y vuelve a subir cuando paran
+  function musicaBajoVoz(hablando) {
+    objetivoMusica = hablando ? Math.min(volumen, volumenConVoz) : volumen;
+    if (C.MUSICA && !musica.paused) rampaMusica(hablando ? 0.8 : 1.5);
+  }
+  function prepararVoz(el) {                   // volumen de la narración (también en iPhone)
+    if (gananciaVoz || !el) return;
+    prepararVolumen();
+    if (ctxAudio) {
+      try {
+        var f = ctxAudio.createMediaElementSource(el);
+        gananciaVoz = ctxAudio.createGain(); gananciaVoz.gain.value = volumenVoz;
+        f.connect(gananciaVoz); gananciaVoz.connect(ctxAudio.destination);
+        el.volume = 1; return;
+      } catch (e) {}
+    }
+    el.volume = volumenVoz; gananciaVoz = true;
   }
   if (C.MUSICA) {
     musica.src = C.MUSICA;
@@ -194,27 +219,38 @@
     var iCap7 = diapos.indexOf($("#cierre"));               // fin de la línea de tiempo (cierre)
     var narr = $("#narracion");
     var tiempos = (C.TIEMPOS || []).map(Number);
-    var conNarracion = !!(C.NARRACION && tiempos.length >= iCap7 + 1);
+    var hayNarracion = !!(C.NARRACION && tiempos.length >= iCap7 + 1);
+    var conNarracion = false, inicios = [], total = 0;
 
-    // inicio de cada capítulo en la línea de tiempo (segundos)
-    var inicios = [], total = 0;
-    if (conNarracion) {
-      narr.src = C.NARRACION;
-      inicios = tiempos.slice(0, iCap7 + 1);
-      total = inicios[iCap7] + 8;
-      narr.addEventListener("loadedmetadata", function () { if (narr.duration) { total = Math.max(inicios[iCap7] + 1, narr.duration); pintarMarcas(); } });
-    } else {
-      var acum = 0;
-      for (var k = 0; k <= iCap7; k++) {
-        inicios.push(acum);
-        if (k < iCap7) {
-          var fija = parseFloat(diapos[k].getAttribute("data-duracion"));
-          var palabras = (diapos[k].textContent || "").trim().split(/\s+/).length;
-          var base = Number(C.SEGUNDOS_POR_CAPITULO) || 0;
-          acum += fija > 0 ? fija : base > 0 ? base : Math.min(16, Math.max(8, 4 + palabras * 0.28));
+    // inicio de cada capítulo en la línea de tiempo (segundos).
+    // Con narración (solo en español) sigue el audio; sin ella, un tiempo según el texto.
+    function configurar() {
+      conNarracion = hayNarracion && !EN;
+      inicios = [];
+      if (conNarracion) {
+        if (!narr.getAttribute("src")) { narr.src = C.NARRACION; narr.preload = "auto"; }
+        inicios = tiempos.slice(0, iCap7 + 1);
+        total = narr.duration ? Math.max(inicios[iCap7] + 1, narr.duration) : inicios[iCap7] + 8;
+      } else {
+        var acum = 0;
+        for (var k = 0; k <= iCap7; k++) {
+          inicios.push(acum);
+          if (k < iCap7) {
+            var fija = parseFloat(diapos[k].getAttribute("data-duracion"));
+            var palabras = (diapos[k].textContent || "").trim().split(/\s+/).length;
+            var base = Number(C.SEGUNDOS_POR_CAPITULO) || 0;
+            acum += fija > 0 ? fija : base > 0 ? base : Math.min(16, Math.max(8, 4 + palabras * 0.28));
+          }
         }
+        total = acum;
       }
-      total = acum;
+    }
+    configurar();
+    if (hayNarracion) {
+      narr.addEventListener("loadedmetadata", function () { if (conNarracion && narr.duration) { total = Math.max(inicios[iCap7] + 1, narr.duration); pintarMarcas(); pintarTiempo(); } });
+      narr.addEventListener("play", function () { musicaBajoVoz(true); });
+      narr.addEventListener("pause", function () { musicaBajoVoz(false); });
+      narr.addEventListener("ended", function () { musicaBajoVoz(false); });
     }
 
     var actual = 0, auto = true, reproduciendo = false, activo = false, sujetando = false, viendoFoto = false;
@@ -377,17 +413,34 @@
       if (e.key === "ArrowRight") { irManual(actual + 1); e.preventDefault(); }
       else if (e.key === "ArrowLeft") { irManual(actual - 1); e.preventDefault(); }
     });
+    // si el invitado sale de la página, la narración se pausa y sigue al volver
+    var vozPausadaPorSalir = false;
+    document.addEventListener("visibilitychange", function () {
+      if (!conNarracion) return;
+      if (document.hidden) { if (reproduciendo && !narr.paused) { vozPausadaPorSalir = true; narr.pause(); } }
+      else if (vozPausadaPorSalir) { vozPausadaPorSalir = false; if (reproduciendo) narr.play().catch(function () {}); }
+    });
     window.addEventListener("resize", function () { carrusel.scrollTo({ left: actual * carrusel.clientWidth }); });
-    if (conNarracion) narr.addEventListener("ended", function () { tiempo = total; pintarTiempo(); reproducir(false); if (auto && actual <= iCap7) mostrar(iCap7); });
+    if (hayNarracion) narr.addEventListener("ended", function () { if (!conNarracion) return; tiempo = total; pintarTiempo(); reproducir(false); if (auto && actual <= iCap7) mostrar(iCap7); });
 
     return {
       iniciar: function () {
+        if (!activo || !reproduciendo) { if (conNarracion) narr.pause(); configurar(); pintarMarcas(); }
+        if (conNarracion) prepararVoz(narr);
         activo = true;
         actual = -1; mostrar(0); buscar(0); ponerAuto(true); reproducir(true);
         ultimoT = performance.now(); requestAnimationFrame(tic);
       },
       detener: function () { activo = false; reproducir(false); },
       refrescar: function () {                 // tras cambiar de idioma
+        if (hayNarracion && conNarracion !== !EN) {   // la narración es solo en español
+          var era = reproduciendo, cap = Math.max(0, actual);
+          if (conNarracion) narr.pause();
+          configurar(); pintarMarcas();
+          if (activo && cap <= iCap7) buscar(inicios[cap]);
+          if (conNarracion) prepararVoz(narr);
+          if (activo && era) reproducir(true);
+        }
         if (actual >= 0) $("#visor-titulo").textContent = diapos[actual].getAttribute("data-titulo") || "";
         btnPlay.setAttribute("aria-label", reproduciendo ? t("Pausar", "Pause") : t("Reproducir", "Play"));
         pintarTiempo();
