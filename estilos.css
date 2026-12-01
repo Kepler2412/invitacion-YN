@@ -260,7 +260,8 @@ button:disabled{opacity:.6;cursor:wait}
 .acciones-final{display:flex;flex-wrap:wrap;justify-content:center;gap:4px 12px;margin-top:12px}
 
 /* ===== música ===== */
-.btn-musica{position:fixed;right:16px;bottom:16px;z-index:60;width:48px;height:48px;border-radius:50%;border:1px solid var(--oro);background:rgba(54,8,16,.85);color:var(--oro-c);font-size:20px;cursor:pointer;box-shadow:0 6px 14px rgba(0,0,0,.4)}
+.btn-musica{position:fixed;top:14px;left:max(20px,calc(50% - var(--ancho) / 2 + 20px));z-index:60;width:34px;height:34px;border-radius:50%;border:1px solid var(--oro);background:rgba(54,8,16,.85);color:var(--oro-c);font-size:16px;line-height:1;cursor:pointer;box-shadow:0 3px 10px rgba(0,0,0,.3);display:flex;align-items:center;justify-content:center}
+.btn-musica.pausa{opacity:.6;text-decoration:line-through}
 .btn-musica.pausa{opacity:.6}
 
 /* ===== VISOR DE LA HISTORIA (capítulo por capítulo) ===== */

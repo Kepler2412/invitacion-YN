@@ -24,7 +24,7 @@ Busca los textos entre corchetes `[ ]`:
 - `FECHA_LIMITE` (hasta cuándo pueden confirmar)
 - `WHATSAPP_NOVIOS` (ej. `"573001234567"`)
 - `URL_PUBLICA` cuando ya esté publicada en GitHub Pages
-- Opcional: `MUSICA` con la ruta de una canción (ej. `"assets/audio/cancion.mp3"`); suena al abrir el sobre.
+- `MUSICA`: la canción de fondo (`assets/musica/a-thousand-years-violin.mp3`); empieza al abrir el sobre con una entrada suave. `MUSICA_VOLUMEN`: su volumen de 0 a 100 (ahora 60). El botón ♪ arriba a la izquierda la pausa o la reanuda.
 
 ## 2. Publicar en GitHub Pages
 

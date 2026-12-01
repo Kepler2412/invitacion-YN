@@ -48,7 +48,8 @@ window.CONFIG = {
   URL_PUBLICA: "https://kepler2412.github.io/invitacion-YN/",
 
   // Música de fondo opcional (ej: "assets/audio/cancion.mp3"). Suena al abrir el sobre.
-  MUSICA: "",
+  MUSICA: "assets/musica/a-thousand-years-violin.mp3",
+  MUSICA_VOLUMEN: 60,          // volumen de la música de fondo, de 0 (muda) a 100 (máximo)
 
   // ===== Recorrido de la historia (capítulo por capítulo) =====
   // Segundos que dura cada capítulo en la reproducción automática.

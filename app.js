@@ -108,15 +108,54 @@
   petalos($("#sobre .petalos"), 16);
   petalos($("#historia .petalos"), 10);
 
-  /* ---------- música de fondo opcional ---------- */
+  /* ---------- música de fondo ----------
+     El volumen se controla con MUSICA_VOLUMEN en config.js (0 a 100).
+     Se aplica con Web Audio porque en iPhone el volumen normal del
+     reproductor no se puede cambiar desde la página. */
   var musica = $("#musica"), btnMusica = $("#btn-musica");
+  var volumen = (function () {
+    var v = Number(C.MUSICA_VOLUMEN);
+    if (!isFinite(v)) v = 60;
+    if (v > 1) v = v / 100;                    // acepta 60 o 0.6
+    return Math.max(0, Math.min(1, v));
+  })();
+  var ganancia = null, ctxAudio = null;
   function etiquetaMusica() { btnMusica.setAttribute("aria-label", musica.paused ? t("Reproducir la música", "Play the music") : t("Pausar la música", "Pause the music")); }
+  function prepararVolumen() {                 // se llama dentro de un toque del usuario
+    if (ganancia || ctxAudio === false) return;
+    try {
+      var AC = window.AudioContext || window.webkitAudioContext;
+      ctxAudio = new AC();
+      var fuente = ctxAudio.createMediaElementSource(musica);
+      ganancia = ctxAudio.createGain();
+      ganancia.gain.value = 0;
+      fuente.connect(ganancia); ganancia.connect(ctxAudio.destination);
+      musica.volume = 1;
+    } catch (e) { ctxAudio = false; ganancia = null; musica.volume = volumen; }
+  }
+  function sonarMusica() {
+    prepararVolumen();
+    if (ctxAudio && ctxAudio.state === "suspended") ctxAudio.resume();
+    if (ganancia) {                            // entrada suave hasta el volumen elegido
+      var ahora = ctxAudio.currentTime;
+      ganancia.gain.cancelScheduledValues(ahora);
+      ganancia.gain.setValueAtTime(ganancia.gain.value, ahora);
+      ganancia.gain.linearRampToValueAtTime(volumen, ahora + 2.5);
+    }
+    musica.play().catch(function () {});
+  }
   if (C.MUSICA) {
     musica.src = C.MUSICA;
-    musica.volume = C.NARRACION ? 0.35 : 1;
-    btnMusica.addEventListener("click", function () { if (musica.paused) musica.play().catch(function () {}); else musica.pause(); });
-    musica.addEventListener("play", function () { btnMusica.classList.remove("pausa"); btnMusica.setAttribute("aria-label", t("Pausar la música", "Pause the music")); });
-    musica.addEventListener("pause", function () { btnMusica.classList.add("pausa"); btnMusica.setAttribute("aria-label", t("Reproducir la música", "Play the music")); });
+    musica.volume = volumen;
+    btnMusica.addEventListener("click", function () { if (musica.paused) { musicaPausadaPorUsuario = false; sonarMusica(); } else { musicaPausadaPorUsuario = true; musica.pause(); } });
+    musica.addEventListener("play", function () { btnMusica.classList.remove("pausa"); etiquetaMusica(); });
+    musica.addEventListener("pause", function () { btnMusica.classList.add("pausa"); etiquetaMusica(); });
+    // si el invitado sale de la página (cambia de app o de pestaña) la música se pausa y vuelve al regresar
+    var musicaPausadaPorUsuario = false, pausadaPorSalir = false;
+    document.addEventListener("visibilitychange", function () {
+      if (document.hidden) { if (!musica.paused) { pausadaPorSalir = true; musica.pause(); } }
+      else if (pausadaPorSalir && !musicaPausadaPorUsuario) { pausadaPorSalir = false; sonarMusica(); }
+    });
   }
 
   /* ---------- abrir el sobre ---------- */
@@ -125,7 +164,7 @@
     sobre.classList.add("abierto");
     carta.setAttribute("aria-hidden", "false");
     setTimeout(function () { $("#descubrir").focus({ preventScroll: true }); }, reducido ? 0 : 1400);
-    if (C.MUSICA) { btnMusica.hidden = false; musica.play().catch(function () {}); }
+    if (C.MUSICA) { btnMusica.hidden = false; if (musica.paused) sonarMusica(); }
   });
   $("#descubrir").addEventListener("click", function () {
     sobre.classList.add("fuera");
