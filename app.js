@@ -125,8 +125,13 @@
   var objetivoMusica = volumen;
   var ganancia = null, ctxAudio = null, gananciaVoz = null;
   function etiquetaMusica() { btnMusica.setAttribute("aria-label", musica.paused ? t("Reproducir la música", "Play the music") : t("Pausar la música", "Pause the music")); }
+  // ¿El navegador deja cambiar el volumen del reproductor? (en iPhone no: siempre suena al 100%)
+  var volumenNativo = (function () { try { var a = document.createElement("audio"); a.volume = 0.5; return Math.abs(a.volume - 0.5) < 0.01; } catch (e) { return true; } })();
   function prepararVolumen() {                 // se llama dentro de un toque del usuario
     if (ganancia || ctxAudio === false) return;
+    // Donde el volumen normal funciona no se usa Web Audio: así el sonido no se
+    // entrecorta cuando el celular está ocupado (por ejemplo al cambiar de capítulo).
+    if (volumenNativo) { ctxAudio = false; musica.volume = 0; return; }
     try {
       var AC = window.AudioContext || window.webkitAudioContext;
       ctxAudio = new AC();
@@ -143,7 +148,14 @@
       ganancia.gain.cancelScheduledValues(ahora);
       ganancia.gain.setValueAtTime(ganancia.gain.value, ahora);
       ganancia.gain.linearRampToValueAtTime(objetivoMusica, ahora + seg);
-    } else if (ctxAudio === false) musica.volume = objetivoMusica;
+    } else if (ctxAudio === false) {           // rampa suave con el volumen normal
+      clearInterval(rampaMusica.t);
+      var desde = musica.volume, pasos = Math.max(1, Math.round(seg * 20)), k = 0;
+      rampaMusica.t = setInterval(function () {
+        k++; musica.volume = Math.max(0, Math.min(1, desde + (objetivoMusica - desde) * (k / pasos)));
+        if (k >= pasos) clearInterval(rampaMusica.t);
+      }, 50);
+    }
   }
   function sonarMusica() {
     prepararVolumen();
@@ -156,18 +168,10 @@
     objetivoMusica = hablando ? Math.min(volumen, volumenConVoz) : volumen;
     if (C.MUSICA && !musica.paused) rampaMusica(hablando ? 0.8 : 1.5);
   }
-  function prepararVoz(el) {                   // volumen de la narración (también en iPhone)
-    if (gananciaVoz || !el) return;
-    prepararVolumen();
-    if (ctxAudio) {
-      try {
-        var f = ctxAudio.createMediaElementSource(el);
-        gananciaVoz = ctxAudio.createGain(); gananciaVoz.gain.value = volumenVoz;
-        f.connect(gananciaVoz); gananciaVoz.connect(ctxAudio.destination);
-        el.volume = 1; return;
-      } catch (e) {}
-    }
-    el.volume = volumenVoz; gananciaVoz = true;
+  function prepararVoz(el) {                   // volumen de la narración
+    // La voz se reproduce directa (sin Web Audio) para que suene igual que el archivo.
+    // En iPhone el navegador no deja bajarla y suena al 100%.
+    if (el) el.volume = volumenVoz;
   }
   if (C.MUSICA) {
     musica.src = C.MUSICA;
@@ -292,6 +296,8 @@
       programatico = Date.now();
       carrusel.scrollTo({ left: i * carrusel.clientWidth, behavior: reducido ? "auto" : "smooth" });
       marcar(i);
+      var imgSig = diapos[i + 1] && diapos[i + 1].querySelector(".vineta img");   // deja lista la imagen del siguiente
+      if (imgSig && imgSig.decode) { imgSig.loading = "eager"; imgSig.decode().catch(function () {}); }
       // en el cierre, bajar suave hasta el botón "Confirmar asistencia"
       clearTimeout(mostrar.t);
       if (i === iCap7) mostrar.t = setTimeout(function () {
@@ -321,7 +327,11 @@
       i = Math.max(0, Math.min(n - 1, i));
       mostrar(i);
       if (i <= iCap7) {
-        if (auto) { buscar(inicios[i]); if (i < iCap7 && !reproduciendo) reproducir(true); }
+        if (auto) {
+          var dentro = tiempo >= inicios[i] - 0.05 && (i === iCap7 || tiempo < inicios[i + 1]);
+          if (!dentro) buscar(inicios[i]);       // si la voz ya va en ese capítulo, no la regresa
+          if (i < iCap7 && !reproduciendo) reproducir(true);
+        }
         if (i === iCap7) reproducir(false);
       } else {
         reproducir(false);                     // en "Tu invitación" no se mueve solo
@@ -349,8 +359,8 @@
       clearTimeout(tScroll);
       tScroll = setTimeout(function () {
         var i = Math.round(carrusel.scrollLeft / carrusel.clientWidth);
-        if (i !== actual && Date.now() - programatico > 700) irManual(i);
-      }, 120);
+        if (i !== actual && Date.now() - programatico > 1500) irManual(i);
+      }, 150);
     }, { passive: true });
     // mantener el dedo presionado pausa el avance mientras lee
     carrusel.addEventListener("pointerdown", function () { sujetando = true; });
