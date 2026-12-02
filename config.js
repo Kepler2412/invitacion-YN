@@ -60,10 +60,10 @@ window.CONFIG = {
   // Si la usan, TIEMPOS dice en qué segundo del audio empieza cada pantalla:
   // [Había una vez, Cap 1, Cap 2, Cap 3, Cap 4, Cap 5, Cap 6, Cierre]
   // Las pantallas pasan solas siguiendo el audio.
-  NARRACION: "assets/audio/narracion.mp3?v=3",
-  TIEMPOS: [0, 16.1, 39.4, 63.9, 96.6, 123.5, 144.7, 164.9],
-  NARRACION_VOLUMEN: 80,       // volumen de sus voces, de 0 a 100
-  MUSICA_VOLUMEN_CON_VOZ: 20,  // la música baja a este volumen mientras suena la narración
+  NARRACION: "assets/audio/narracion.mp3?v=4",
+  TIEMPOS: [0, 14.3, 36.6, 63.6, 95.3, 117.8, 146.4, 162.2],
+  NARRACION_VOLUMEN: 100,      // volumen de sus voces, de 0 a 100 (el audio ya viene al 20% de su volumen original)
+  MUSICA_VOLUMEN_CON_VOZ: 5,   // la música baja a este volumen mientras suena la narración
   // La narración es en español: con la invitación en inglés la historia avanza sola sin voces.
 
   // Mensajes que envía el panel por WhatsApp, según el idioma de cada invitado.
