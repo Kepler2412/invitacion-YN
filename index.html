@@ -24,9 +24,9 @@
 <link rel="apple-touch-icon" href="assets/favicon.png">
 <link rel="preload" href="assets/fonts/great-vibes-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="assets/ilustraciones/portada.jpg?v=2" as="image">
-<link rel="stylesheet" href="estilos.css?v=7">
-<script src="config.js?v=7"></script>
-<script src="idiomas.js?v=7"></script>
+<link rel="stylesheet" href="estilos.css?v=8">
+<script src="config.js?v=8"></script>
+<script src="idiomas.js?v=8"></script>
 </head>
 <body class="sobre-activo">
 
@@ -214,11 +214,19 @@
         <dt>Celebración</dt>
         <dd class="fuerte" data-cfg="SALON_NOMBRE"></dd>
         <dd data-cfg="SALON_DIRECCION"></dd>
-        <dd>Hora de llegada: <span data-cfg="SALON_HORA"></span></dd>
+        <dd class="llegada">Hora de llegada: <span data-cfg="SALON_HORA"></span></dd>
       </div>
-      <div class="botones-dobles">
-        <a class="btn-linea" id="btn-mapa" href="#" target="_blank" rel="noopener">Cómo llegar</a>
-        <a class="btn-linea" id="btn-agenda" href="#" target="_blank" rel="noopener">Agendar</a>
+      <div class="como-llegar">
+        <p class="cl-titulo">Cómo llegar</p>
+        <p class="cl-texto" data-cfg="SALON_INDICACIONES"></p>
+        <div class="mapa-marco">
+          <iframe id="mapa" title="Mapa de la ubicación del salón" loading="lazy" referrerpolicy="no-referrer-when-downgrade" allowfullscreen></iframe>
+        </div>
+        <div class="botones-tres">
+          <a class="btn-linea" id="btn-mapa" href="#" target="_blank" rel="noopener">Google Maps</a>
+          <a class="btn-linea" id="btn-waze" href="#" target="_blank" rel="noopener">Waze</a>
+          <a class="btn-linea" id="btn-agenda" href="#" target="_blank" rel="noopener">Agendar</a>
+        </div>
       </div>
       <div class="detalle">
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 3h6l-1 4 3 4-2 10H9L7 11l3-4z"/></svg>
@@ -299,6 +307,6 @@
   </defs>
 </svg>
 
-<script src="app.js?v=7"></script>
+<script src="app.js?v=8"></script>
 </body>
 </html>

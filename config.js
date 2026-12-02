@@ -16,15 +16,23 @@ window.CONFIG = {
   CIUDAD: "Copacabana",
 
   // Ceremonia
-  CEREMONIA_HORA: "[por definir]",
-  CEREMONIA_LUGAR: "[lugar por confirmar]",
+  CEREMONIA_HORA: "5:00 p. m.",
+  CEREMONIA_LUGAR: "En el mismo lugar de la celebración",
 
   // Celebración (datos del contrato con el salón)
   SALON_NOMBRE: "Salón Campestre Villa VIP",
   SALON_DIRECCION: "Vereda El Llano, Copacabana (Antioquia) · vía autopista Medellín – Bogotá",
-  SALON_HORA: "[por definir]",
+  SALON_HORA: "entre 4:00 y 4:30 p. m.",
   // Si el salón les comparte la ubicación exacta de Google Maps, pongan aquí ese enlace
-  SALON_MAPA: "https://www.google.com/maps/search/?api=1&query=Sal%C3%B3n%20Campestre%20Villa%20VIP%20Copacabana%20Antioquia",
+  // Ubicación exacta de la entrada (el pin que enviaron los novios)
+  SALON_LAT: 6.3301119,
+  SALON_LNG: -75.5198988,
+  SALON_MAPA: "https://www.google.com/maps/dir/?api=1&destination=6.3301119,-75.5198988",
+  SALON_WAZE: "https://waze.com/ul?ll=6.3301119,-75.5198988&navigate=yes",
+  SALON_INDICACIONES: "Sobre la Autopista Medellín – Bogotá, en Copacabana (vereda El Llano). El punto del mapa marca la entrada exacta. Hay parqueadero en el lugar.",
+  // Para el calendario: desde la llegada hasta el final de la fiesta
+  EVENTO_INICIO: "2027-02-13T16:00:00-05:00",
+  EVENTO_FIN: "2027-02-13T23:59:00-05:00",
 
   // Detalles
   VESTIMENTA: "Elegante, de negro",
@@ -77,11 +85,14 @@ window.CONFIG = {
   // ===== Versión en inglés (enlaces con &lang=en) =====
   // Solo los textos que cambian. Lo que no esté aquí se toma del español
   // (por ejemplo las horas). Los pendientes [ ] salen como "[to be confirmed]".
-  // Cuando definan FECHA_LIMITE o CEREMONIA_LUGAR, escríbanlos también aquí en inglés.
+  // Cuando definan FECHA_LIMITE, escríbanla también aquí en inglés.
   EN: {
     FECHA_LARGA: "Saturday, February 13, 2027",
     FECHA_NOTA: "the day before Valentine's Day",
-    CEREMONIA_LUGAR: "",
+    CEREMONIA_LUGAR: "At the same venue as the celebration",
+    CEREMONIA_HORA: "5:00 p.m.",
+    SALON_HORA: "between 4:00 and 4:30 p.m.",
+    SALON_INDICACIONES: "On the Medellín – Bogotá highway, in Copacabana (vereda El Llano). The pin on the map marks the exact entrance. There is parking on site.",
     SALON_DIRECCION: "Vereda El Llano, Copacabana (Antioquia) · Medellín – Bogotá highway",
     VESTIMENTA: "Formal, in black",
     VESTIMENTA_NOTA: "with a red accessory",

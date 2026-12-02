@@ -296,6 +296,7 @@
       programatico = Date.now();
       carrusel.scrollTo({ left: i * carrusel.clientWidth, behavior: reducido ? "auto" : "smooth" });
       marcar(i);
+      if (diapos[i].id === "tu-invitacion") cargarMapa();
       var imgSig = diapos[i + 1] && diapos[i + 1].querySelector(".vineta img");   // deja lista la imagen del siguiente
       if (imgSig && imgSig.decode) { imgSig.loading = "eager"; imgSig.decode().catch(function () {}); }
       // en el cierre, bajar suave hasta el botón "Confirmar asistencia"
@@ -468,15 +469,28 @@
 
   /* ---------- mapa y calendario ---------- */
   $("#btn-mapa").href = C.SALON_MAPA || "#";
+  if (C.SALON_WAZE) $("#btn-waze").href = C.SALON_WAZE; else $("#btn-waze").hidden = true;
+  // mapa con el pin exacto: se carga solo cuando el invitado llega a "Tu invitación"
+  var mapaListo = false;
+  function cargarMapa() {
+    if (mapaListo || !C.SALON_LAT) return; mapaListo = true;
+    $("#mapa").src = "https://maps.google.com/maps?q=" + C.SALON_LAT + "," + C.SALON_LNG + "&z=15&hl=" + (EN ? "en" : "es") + "&output=embed";
+  }
+  if (!C.SALON_LAT) $(".mapa-marco").hidden = true;
   function agenda() {
-    var d = new Date(C.FECHA_ISO), sig = new Date(d.getTime() + 86400000);
-    function f(x) { return x.getFullYear() + String(x.getMonth() + 1).padStart(2, "0") + String(x.getDate()).padStart(2, "0"); }
+    function utc(x) { return x.toISOString().replace(/[-:]/g, "").replace(/\.\d{3}/, ""); }
+    function dia(x) { return x.getFullYear() + String(x.getMonth() + 1).padStart(2, "0") + String(x.getDate()).padStart(2, "0"); }
+    var fechas;
+    if (C.EVENTO_INICIO) fechas = utc(new Date(C.EVENTO_INICIO)) + "/" + utc(new Date(C.EVENTO_FIN || C.EVENTO_INICIO));
+    else { var d = new Date(C.FECHA_ISO); fechas = dia(d) + "/" + dia(new Date(d.getTime() + 86400000)); }
     var p = new URLSearchParams({
       action: "TEMPLATE",
       text: t("Boda ", "Wedding of ") + (C.NOMBRES || "Yeison & Natalia"),
-      dates: f(d) + "/" + f(sig),
-      details: t("¡Nos casamos! ", "We're getting married! ") + (cfg("FECHA_NOTA") || ""),
-      location: (C.SALON_NOMBRE || "") + ", " + (cfg("SALON_DIRECCION") || "")
+      dates: fechas,
+      details: t("¡Nos casamos! ", "We're getting married! ") + (cfg("FECHA_NOTA") || "") + "\n" +
+        t("Llegada: ", "Arrival: ") + (cfg("SALON_HORA") || "") + " · " + t("Ceremonia: ", "Ceremony: ") + (cfg("CEREMONIA_HORA") || "") +
+        (C.SALON_MAPA ? "\n" + t("Cómo llegar: ", "Directions: ") + C.SALON_MAPA : ""),
+      location: C.SALON_LAT ? (C.SALON_NOMBRE || "") + " (" + C.SALON_LAT + ", " + C.SALON_LNG + ")" : (C.SALON_NOMBRE || "") + ", " + (cfg("SALON_DIRECCION") || "")
     });
     $("#btn-agenda").href = "https://calendar.google.com/calendar/render?" + p.toString();
   }

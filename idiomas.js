@@ -112,8 +112,9 @@ window.TEXTOS_EN = [
   [".detalle:nth-child(1) dd:nth-of-type(1)", "t0", "Time: "],
   [".detalle:nth-child(2) dt", "text", "Celebration"],
   [".detalle:nth-child(2) dd:nth-of-type(3)", "t0", "Arrival time: "],
-  ["#btn-mapa", "text", "Directions"],
-  ["#btn-agenda", "text", "Add to calendar"],
+  [".cl-titulo", "text", "Getting there"],
+  ["#mapa", "@title", "Map of the venue location"],
+  ["#btn-agenda", "text", "Calendar"],
   [".detalle:nth-child(4) dt", "text", "Dress code"],
   [".detalle:nth-child(5) dt", "text", "Gifts"],
 

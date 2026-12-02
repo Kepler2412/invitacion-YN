@@ -373,3 +373,13 @@ button:disabled{opacity:.6;cursor:wait}
   .js .diapo *{opacity:1!important;translate:0 0!important}
   .petalos{display:none}
 }
+
+/* Cómo llegar: mapa con la ubicación exacta */
+.detalle .llegada{font-weight:600;color:var(--oro-c)}
+.como-llegar{margin:4px 0 14px;padding:12px;border:1px solid rgba(212,175,106,.55);border-radius:14px;background:rgba(30,4,9,.35)}
+.cl-titulo{margin:0 0 4px;font-family:var(--kau);font-size:19px;color:var(--oro-c)}
+.cl-texto{margin:0 0 10px;font-size:14px;line-height:1.45;color:#F7ECD9}
+.mapa-marco{position:relative;border-radius:10px;overflow:hidden;border:1px solid var(--oro);aspect-ratio:4/3;background:#2A0710}
+.mapa-marco iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
+.botones-tres{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:10px}
+.botones-tres .btn-linea{padding-left:4px;padding-right:4px;text-align:center}
