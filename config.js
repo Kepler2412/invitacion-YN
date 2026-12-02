@@ -41,7 +41,7 @@ window.CONFIG = {
   REGALOS_NOTA: "Tu compañía es el mejor regalo; si quieres darnos algo más, habrá un cofre para sobres.",
 
   // Confirmación
-  FECHA_LIMITE: "[fecha límite]",
+  FECHA_LIMITE: "15 de enero de 2027",
   CUPOS_POR_DEFECTO: 2,
   CAPACIDAD_SALON: 60,
 
@@ -85,7 +85,6 @@ window.CONFIG = {
   // ===== Versión en inglés (enlaces con &lang=en) =====
   // Solo los textos que cambian. Lo que no esté aquí se toma del español
   // (por ejemplo las horas). Los pendientes [ ] salen como "[to be confirmed]".
-  // Cuando definan FECHA_LIMITE, escríbanla también aquí en inglés.
   EN: {
     FECHA_LARGA: "Saturday, February 13, 2027",
     FECHA_NOTA: "the day before Valentine's Day",
@@ -98,6 +97,6 @@ window.CONFIG = {
     VESTIMENTA_NOTA: "with a red accessory",
     REGALOS: "Envelope shower (cash gifts)",
     REGALOS_NOTA: "Your presence is the best gift; if you'd like to give us something more, there will be a box for envelopes.",
-    FECHA_LIMITE: ""
+    FECHA_LIMITE: "January 15, 2027"
   }
 };
